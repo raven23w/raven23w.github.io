@@ -19,3 +19,8 @@ The browser will request movie/TV metadata from a narrow, public, read-only back
 ## W-005 — Static-hosting Open Graph limitation
 
 GitHub Pages cannot generate per-request server-rendered HTML metadata for arbitrary movie IDs and playlist codes. JavaScript updates page metadata for browsers after the page loads; link preview crawlers without JavaScript receive the generic website metadata. Do not represent this as a complete dynamic social-preview implementation.
+
+
+## W-006 — Android App Links signing certificate
+
+Publish `/.well-known/assetlinks.json` only with the actual SHA-256 certificate fingerprint extracted from a signed APK. The current published fingerprint is the CI development/debug certificate for `com.m5ham3ds.raven23`; do not treat it as the permanent production signing identity if a separate release keystore is introduced. Device verification must still be tested.

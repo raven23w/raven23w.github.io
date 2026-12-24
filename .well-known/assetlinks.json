@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.m5ham3ds.raven23",
+      "sha256_cert_fingerprints": [
+        "1B:DB:47:1F:43:E2:C9:74:B3:D0:E8:04:7E:47:97:EC:06:C4:15:20:D8:16:5D:94:D2:27:53:71:91:9C:47:7F"
+      ]
+    }
+  }
+]
