@@ -1,0 +1,8 @@
+{
+  "name": "raven23w-website",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}

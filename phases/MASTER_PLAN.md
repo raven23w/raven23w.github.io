@@ -1,0 +1,16 @@
+# RAVEN23W Website master plan
+
+## Phase 01 — Static host and URL routing
+Create an accessible static homepage, browser details shell, 404 route fallback, exact route parser and Node tests.
+
+## Phase 02 — Public metadata and shared collections
+Connect the website to the existing Laravel public shared-list route and a restricted TMDB metadata proxy. Add exact-origin CORS and cache controls. Do not publish TMDB credentials.
+
+## Phase 03 — App URL migration
+Change generated RAVEN23 links to `raven23w.github.io`; retain explicit compatibility behavior for old links as appropriate; fix the app's shared-list code parser to match the backend's ten-character suffix; update Android intent filters.
+
+## Phase 04 — Android App Links verification
+Publish `/.well-known/assetlinks.json` only after confirming the installed release signing SHA-256. Verify Android 12+ app-link association and browser fallback.
+
+## Phase 05 — End-to-end acceptance
+Test every share type from the app, Android cold/warm start, browser open, shared list visibility/revocation, no-data errors, and mobile/desktop display. Update all `phases` reports and verify CI.
