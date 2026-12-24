@@ -39,3 +39,10 @@ IN PROGRESS
 - [ ] Configure exact-origin CORS and new public playlist URL base on Render.
 - [ ] Add `TMDB_API_KEY` directly in Render Dashboard; do not commit or paste it into chat.
 - [ ] Verify actual browser requests and media/list routes against the live backend.
+
+
+## Website download CTA audit — 25 December 2026
+
+- [x] Checked the RAVEN23 GitHub Releases API; there is currently no published release.
+- [x] Replaced the broken latest-release links with a valid project repository link and explanatory copy.
+- [ ] Add a dedicated APK download CTA only after an actual signed GitHub Release exists.
