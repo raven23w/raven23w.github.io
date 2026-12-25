@@ -263,3 +263,12 @@ test('RTL pages are horizontally contained and headings resize for Arabic on nar
   assert.match(stylesheet, /@media \(max-width: 340px\)/);
   assert.match(stylesheet, /max-inline-size:\s*100%/);
 });
+
+
+test('deployed HTML and nested locale module have explicit cache-busting versions', () => {
+  for (const document of [homepage, fallback]) {
+    assert.match(document, /site\.css\?v=20261225-search-rtl-fix2/);
+    assert.match(document, /site\.js\?v=20261225-search-rtl-fix2/);
+  }
+  assert.match(client, /i18n\.js\?v=20261225-search-rtl-fix2/);
+});

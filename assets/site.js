@@ -1,6 +1,6 @@
 import { parseRoute } from './routes.js';
 import { getOpenAppHref, getOpenSharedHref } from './app-links.js';
-import { applyLocale, loadLocale, saveLocale, t } from './i18n.js';
+import { applyLocale, loadLocale, saveLocale, t } from './i18n.js?v=20261225-search-rtl-fix2';
 
 const config = window.RAVEN23_CONFIG || {};
 const apiBase = String(config.apiBaseUrl || '').replace(/\/+$/, '');
