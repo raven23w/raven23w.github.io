@@ -46,8 +46,12 @@ test('all product CTAs are native app actions rather than source-code links', ()
 });
 
 test('the mobile header keeps its brand, open-app action and burger on one row', () => {
-  assert.match(stylesheet, /max-width: 820px[\\s\\S]*?flex-direction: row/);
-  assert.match(stylesheet, /max-width: 820px[\\s\\S]*?site-nav[\\s\\S]*?width: auto/);
+  const mobileCssStart = stylesheet.indexOf('@media (max-width: 820px)');
+  const mobileCssEnd = stylesheet.indexOf('@media (max-width: 680px)', mobileCssStart);
+  assert.ok(mobileCssStart >= 0 && mobileCssEnd > mobileCssStart);
+  const mobileCss = stylesheet.slice(mobileCssStart, mobileCssEnd);
+  assert.match(mobileCss, /flex-direction: row/);
+  assert.match(mobileCss, /width: auto/);
   assert.match(homepage, /class="menu-toggle"/);
 });
 
