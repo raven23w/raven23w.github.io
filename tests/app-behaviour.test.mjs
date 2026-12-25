@@ -231,7 +231,7 @@ test('search requests are paced, cached and provide a localized rate-limit messa
   assert.match(client, /SEARCH_DEBOUNCE_MS = 650/);
   assert.match(client, /SEARCH_MIN_INTERVAL_MS = 1300/);
   assert.match(client, /Retry-After/);
-  assert.match(client, /error\.status === 429/);
+  assert.match(client, /error\?\.status === 429/);
   assert.match(client, /t\('search_rate_limited'\)/);
   assert.match(client, /searchResponseCache\.set/);
   assert.match(locale, /search_rate_limited: 'You are searching too quickly/);
