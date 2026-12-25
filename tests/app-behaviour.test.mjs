@@ -45,6 +45,12 @@ test('all product CTAs are native app actions rather than source-code links', ()
   assert.doesNotMatch(homepage, /Explore RAVEN23 project|Open the RAVEN23 project/i);
 });
 
+test('the mobile header keeps its brand, open-app action and burger on one row', () => {
+  assert.match(stylesheet, /max-width: 820px[\\s\\S]*?flex-direction: row/);
+  assert.match(stylesheet, /max-width: 820px[\\s\\S]*?site-nav[\\s\\S]*?width: auto/);
+  assert.match(homepage, /class="menu-toggle"/);
+});
+
 test('mobile navigation is accessible and controlled by the client', () => {
   assert.match(homepage, /class="menu-toggle"/);
   assert.match(homepage, /aria-expanded="false"/);
