@@ -248,6 +248,9 @@ test('changing language restores the same vertical viewport after RTL reflow', (
   assert.match(client, /const previousScrollY = window\.scrollY/);
   assert.match(client, /await openRoute\(activeRoute\)/);
   assert.match(client, /preserveViewportPosition\(previousScrollY\)/);
+  assert.match(client, /await document\.fonts\?\.ready/);
+  assert.match(stylesheet, /html\[dir="rtl"\] \{[\s\S]*?direction:ltr/);
+  assert.match(stylesheet, /html\[dir="rtl"\] body \{[\s\S]*?direction:rtl/);
   assert.match(client, /window\.scrollTo\(0, Math\.min\(previousScrollY, maxScrollY\)\)/);
 });
 

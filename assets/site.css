@@ -996,9 +996,11 @@ body.menu-open .menu-toggle .menu-line:last-child { transform: translateY(-7px) 
   font-size:.7rem;
 }
 html[dir="rtl"] {
-  direction:rtl;
+  /* Keep the root scroll gutter on the same side when the content direction flips. */
+  direction:ltr;
 }
 html[dir="rtl"] body {
+  direction:rtl;
   font-family:"Noto Sans Arabic","Figtree","Segoe UI",system-ui,sans-serif;
   text-align:start;
 }

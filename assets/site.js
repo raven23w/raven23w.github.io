@@ -143,16 +143,17 @@ let lastSearchStartedAt = 0;
 let searchCompositionActive = false;
 const searchResponseCache = new Map();
 
-function preserveViewportPosition(previousScrollY) {
+async function preserveViewportPosition(previousScrollY) {
   const root = document.documentElement;
   const oldScrollBehavior = root.style.scrollBehavior;
   root.style.scrollBehavior = 'auto';
 
-  requestAnimationFrame(() => requestAnimationFrame(() => {
-    const maxScrollY = Math.max(0, root.scrollHeight - window.innerHeight);
-    window.scrollTo(0, Math.min(previousScrollY, maxScrollY));
-    root.style.scrollBehavior = oldScrollBehavior;
-  }));
+  if (document.fonts?.ready) await document.fonts.ready.catch(() => {});
+  await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+  const maxScrollY = Math.max(0, root.scrollHeight - window.innerHeight);
+  window.scrollTo(0, Math.min(previousScrollY, maxScrollY));
+  root.style.scrollBehavior = oldScrollBehavior;
 }
 
 function scheduleSearch(rawQuery, { immediate = false } = {}) {
