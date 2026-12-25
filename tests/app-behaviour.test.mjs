@@ -52,6 +52,7 @@ test('the mobile header keeps its brand, open-app action and burger on one row',
   const mobileCss = stylesheet.slice(mobileCssStart, mobileCssEnd);
   assert.match(mobileCss, /flex-direction: row/);
   assert.match(mobileCss, /width: auto/);
+  assert.match(stylesheet, /\.site-header \.site-nav[\\s\\S]*?width: auto;[\\s\\S]*?flex-wrap: nowrap/);
   assert.match(homepage, /class="menu-toggle"/);
 });
 
