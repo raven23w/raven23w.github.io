@@ -24,7 +24,7 @@ Add public movie/TV search to the website for English and Arabic, correct likely
 
 - Added GET /api/v1/public/media/search with query/language/page validation and a 20/minute throttle.
 - Queries search TMDB in the requested locale and alternate locale; results are merged/deduplicated.
-- The endpoint excludes person/adult results, projects public title-card fields, and requires at least one query term to match a localized/original title.
+- The endpoint excludes person/adult results, projects public title-card fields, and requires at least one complete normalized query token (or typed prefix) within a localized/original title token. A shorter title fragment that is only a prefix of the query word is rejected.
 - Arabic hamza/alef variants, selected ya forms, diacritics and tatweel are normalized before matching.
 - When exact search returns fewer than three suggestions, the backend checks cached trending title vocabulary for close edit-distance candidates and retries with a suggested corrected query.
 - The API key remains in Laravel runtime config. No browser credential or new database migration/table is introduced.
@@ -45,9 +45,10 @@ Add public movie/TV search to the website for English and Arabic, correct likely
 - [x] Add backend API proxy, contract and tests.
 - [x] Keep TMDB credentials server-side.
 - [x] Add website and backend automated test coverage.
-- [ ] Website checks and GitHub Pages deployment pass on final website commit.
-- [ ] Backend Docker/PostgreSQL, Authentication, Security and Pint pass on same API commit.
-- [ ] Render deployment is separately authorized and public HTTPS route is verified.
+- [x] Website checks passed on `689734edd98d073ec513d432c1c26addd5e603d0` (run `51709319740`).
+- [x] GitHub Pages deployment passed on the same website commit (run `51709318428`).
+- [ ] Backend Docker/PostgreSQL, Authentication, Security and Pint pass on the final backend documentation SHA `0d498dd6329ab7f5a61011e45d7ba0bf8d35e77d`.
+- [ ] Verify exact-origin Render CORS for `https://raven23w.github.io`, then obtain deployment approval and verify the public HTTPS API.
 - [ ] Real-phone and desktop browser acceptance is performed.
 
 ## Operational limitation

@@ -96,7 +96,7 @@ IMPLEMENTED — website checks and GitHub Pages deployment passed on commit 5947
 
 ## Phase 09 — Bilingual catalogue search and English/Arabic localization
 
-IN_PROGRESS — website source and backend API source are implemented. Final CI and Render deployment/browser acceptance remain pending.
+IN PROGRESS — website implementation, Website checks and GitHub Pages deployment are successful. Backend CI is running on its final API/documentation SHA; Render deployment and public browser acceptance remain pending.
 
 - [x] Add the Laravel read-only TMDB search endpoint for English/Arabic with title-token filtering.
 - [x] Add cached typo-correction suggestions based on TMDB trending title vocabulary.
