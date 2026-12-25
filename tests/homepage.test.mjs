@@ -24,7 +24,7 @@ test('the landing page preserves the browser share and not-found mount points', 
     assert.match(document, /id="share-view"/);
     assert.match(document, /id="not-found"/);
     assert.match(document, /src="\/assets\/config\.js"/);
-    assert.match(document, /src="\/assets\/site\.js"/);
+    assert.match(document, /src="\/assets\/site\.js\?v=20261225-search-rtl-fix2"/);
     assert.match(document, /id="year"/);
   }
 });
