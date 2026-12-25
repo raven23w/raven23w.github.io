@@ -38,6 +38,6 @@ The existing npm test gate gains checks for Android movie/episode/list intent co
 - [x] Improve accessibility and missing-image fallback.
 - [x] Make Open in RAVEN23 target the exact shared route.
 - [x] Add automated tests for the new layout and route behavior.
-- [ ] Website checks and GitHub Pages deployment pass.
+- [x] Website checks passed (run 51699200565).\n- [x] GitHub Pages build and deployment passed (run 51699198765).
 - [ ] Visually verify real browser rendering for movie, series, episode and playlist pages.
 - [ ] Confirm exact-item app launch from Chrome with the new APK installed.
