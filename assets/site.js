@@ -1,4 +1,5 @@
 import { parseRoute } from './routes.js';
+import { getOpenAppHref } from './app-links.js';
 
 const config = window.RAVEN23_CONFIG || {};
 const apiBase = String(config.apiBaseUrl || '').replace(/\/+$/, '');
@@ -10,6 +11,75 @@ const notFound = document.getElementById('not-found');
 const currentUrl = `${window.location.origin}${window.location.pathname}${window.location.search}`;
 
 document.getElementById('year').textContent = String(new Date().getFullYear());
+
+const appFallbackUrl = `${siteUrl}/#get-app`;
+for (const link of document.querySelectorAll('[data-open-app]')) {
+  link.href = getOpenAppHref(navigator.userAgent, appFallbackUrl, config.appPackage || 'com.m5ham3ds.raven23');
+}
+
+// Accessible mobile navigation: it closes on selection, outside tap and Escape.
+const siteHeader = document.querySelector('.site-header');
+const siteNav = document.getElementById('primary-navigation');
+const menuToggle = document.querySelector('.menu-toggle');
+const mobileMenuQuery = window.matchMedia('(max-width: 820px)');
+let menuOpen = false;
+
+function setMenuOpen(open, restoreFocus = false) {
+  menuOpen = Boolean(open && mobileMenuQuery.matches);
+  document.body.classList.toggle('menu-open', menuOpen);
+  if (menuToggle) {
+    menuToggle.setAttribute('aria-expanded', String(menuOpen));
+    menuToggle.setAttribute('aria-label', menuOpen ? 'Close navigation menu' : 'Open navigation menu');
+  }
+  if (siteNav) {
+    siteNav.inert = mobileMenuQuery.matches && !menuOpen;
+    siteNav.setAttribute('aria-hidden', String(mobileMenuQuery.matches && !menuOpen));
+  }
+  if (restoreFocus && menuToggle) menuToggle.focus();
+}
+if (siteNav && menuToggle) {
+  setMenuOpen(false);
+  menuToggle.addEventListener('click', () => setMenuOpen(!menuOpen));
+  siteNav.addEventListener('click', (event) => {
+    if (event.target.closest('a')) setMenuOpen(false);
+  });
+  document.addEventListener('pointerdown', (event) => {
+    if (menuOpen && siteHeader && !siteHeader.contains(event.target)) setMenuOpen(false);
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && menuOpen) setMenuOpen(false, true);
+  });
+  window.addEventListener('resize', () => {
+    if (!mobileMenuQuery.matches) setMenuOpen(false);
+    else {
+      siteNav.inert = !menuOpen;
+      siteNav.setAttribute('aria-hidden', String(!menuOpen));
+    }
+  });
+}
+
+// Motion is progressive enhancement: content remains visible for reduced-motion
+// users and in browsers without IntersectionObserver.
+const revealTargets = document.querySelectorAll(
+  '.section-heading, .discover-card, .reading-copy, .reading-visual, .player-image, .player-features article, .download-strip, .library-grid article, .device-copy, .device-visual, .about-layout > div, .disclaimer, .closing-cta',
+);
+if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && revealTargets.length) {
+  document.documentElement.classList.add('motion-ready');
+  if ('IntersectionObserver' in window) {
+    const revealObserver = new IntersectionObserver((entries, observer) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add('is-visible');
+        observer.unobserve(entry.target);
+      }
+    }, { threshold: 0.12, rootMargin: '0px 0px -42px 0px' });
+    revealTargets.forEach((element, index) => {
+      element.classList.add('reveal-item');
+      element.style.setProperty('--reveal-delay', `${Math.min(index % 4, 3) * 65}ms`);
+      revealObserver.observe(element);
+    });
+  } else revealTargets.forEach((element) => element.classList.add('is-visible'));
+}
 
 function make(tag, className, text) {
   const node = document.createElement(tag);

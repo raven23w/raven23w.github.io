@@ -59,3 +59,20 @@ IMPLEMENTED IN SOURCE — CI/deployment and browser acceptance pending
 - [x] Checked the RAVEN23 GitHub Releases API; there is currently no published signed release.
 - [x] Keep the project-source link and transparent release notice.
 - [ ] Add a dedicated APK download CTA only after an actual signed GitHub Release exists.
+
+
+## Phase 07 — App launch, repository privacy boundary and responsive interactions
+
+IN PROGRESS — source changes prepared; app/browser acceptance depends on CI and device checks.
+
+- [x] Replace homepage project CTAs with Android app-launch CTAs and a non-Android / not-installed fallback.
+- [x] Register the existing `raven23://home` native deep-link route for Android external VIEW intents.
+- [x] Keep the app repository link in one place only: About & Contact.
+- [x] Move app screenshots into the public website repository so they continue working when the app repository is private.
+- [x] Add an accessible mobile hamburger navigation with Escape/outside-click closing and focus state.
+- [x] Add responsive layout refinements, press/focus feedback and reduced-motion-aware scroll reveals.
+- [x] Add automated Node tests for app launch URLs, navigation and repository-link placement.
+- [ ] Website checks and GitHub Pages deployment succeed on the final site commit.
+- [ ] Android CI analysis/tests/ARM64 APK build and APK audit succeed on the app commit.
+- [ ] Verify Android app launch from Chrome with the updated APK installed; confirm the no-install fallback and mobile menu on a real phone.
+- [ ] Verify the app repository can be made private without breaking website imagery or other public site resources.

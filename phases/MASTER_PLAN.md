@@ -17,3 +17,7 @@ Test every share type from the app, Android cold/warm start, browser open, share
 
 ## Phase 06 — Official product homepage and identity alignment
 Build a product-led landing page from the actual RAVEN23 app implementation. Match its #FF0000 accent, Figtree typography and dark visual language; accurately cover Movies, Series, Anime, Live TV, Manga/Manhwa/Manhua, playback, subtitles, downloads, personal library and Android device support. Preserve static GitHub Pages hosting, existing share routes, privacy boundaries and the no-fake-APK rule. Add automated content/layout contract checks and a phase report.
+
+
+## Phase 07 — Native app launch and responsive website experience
+Register the existing `raven23://home` route in the RAVEN23 Android manifest and use an Android Intent URL from the website with an HTTPS fallback for users without the app. Keep exactly one app repository entry in About & Contact. Remove all other code-repository CTAs from the public-facing site. Vendor the required app screenshots into the static website repository so private app-repository permissions do not break the public homepage. Add accessible mobile hamburger navigation, robust responsive layouts, tactile feedback, keyboard focus and reduced-motion-aware entrance animations. Preserve all existing public share routes and the no-cost GitHub Pages deployment.
