@@ -1,11 +1,39 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-  <rect width="1200" height="630" fill="#090909"/>
-  <circle cx="1060" cy="90" r="360" fill="#f20d16" opacity=".10"/>
-  <rect x="88" y="90" width="78" height="78" rx="18" fill="#f20d16"/>
-  <path d="M110 109h42v12h-28v11h24v11h-24v17h-14z" fill="#fff"/>
-  <text x="190" y="151" font-family="Arial, sans-serif" font-size="48" font-weight="800" fill="#fff">RAVEN23</text>
-  <text x="88" y="315" font-family="Arial, sans-serif" font-size="74" font-weight="800" fill="#fff">Discover. Save. Watch.</text>
-  <text x="92" y="390" font-family="Arial, sans-serif" font-size="30" fill="#aaa">Movies · Series · Live TV · Shared collections</text>
-  <rect x="88" y="475" width="190" height="7" rx="3" fill="#f20d16"/>
-  <text x="88" y="548" font-family="Arial, sans-serif" font-size="22" fill="#777">raven23w.github.io</text>
+  <defs>
+    <radialGradient id="glow" cx="88%" cy="12%" r="72%">
+      <stop offset="0" stop-color="#ff0000" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#ff0000" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#161616"/>
+      <stop offset="1" stop-color="#080808"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#fade)"/>
+  <rect width="1200" height="630" fill="url(#glow)"/>
+  <path d="M770 0h430v630H900c140-180 110-420-130-630z" fill="#ff0000" opacity=".045"/>
+  <rect x="86" y="76" width="66" height="66" rx="16" fill="#ff0000"/>
+  <path d="M106 92h34v9h-23v9h20v9h-20v15h-11z" fill="#fff"/>
+  <text x="174" y="124" font-family="Figtree, Arial, sans-serif" font-size="43" font-weight="900" letter-spacing="-2" fill="#fff">RAVEN</text>
+  <text x="330" y="124" font-family="Figtree, Arial, sans-serif" font-size="43" font-weight="900" letter-spacing="-2" fill="#ff0000">23</text>
+  <text x="86" y="292" font-family="Figtree, Arial, sans-serif" font-size="88" font-weight="900" letter-spacing="-5" fill="#fff">Every story.</text>
+  <text x="86" y="382" font-family="Figtree, Arial, sans-serif" font-size="88" font-weight="900" letter-spacing="-5" fill="#ff0000">One place.</text>
+  <text x="92" y="462" font-family="Figtree, Arial, sans-serif" font-size="26" font-weight="500" fill="#b5b5b5">MOVIES · SERIES · ANIME · LIVE TV</text>
+  <text x="92" y="504" font-family="Figtree, Arial, sans-serif" font-size="26" font-weight="500" fill="#b5b5b5">MANGA · MANHWA · MANHUA</text>
+  <rect x="92" y="554" width="150" height="6" rx="3" fill="#ff0000"/>
+  <text x="272" y="563" font-family="Figtree, Arial, sans-serif" font-size="18" font-weight="600" fill="#777">raven23w.github.io</text>
+  <g transform="translate(900 250)" opacity=".92">
+    <rect width="185" height="260" rx="20" fill="#181818" stroke="#5a5a5a" stroke-width="2"/>
+    <rect x="12" y="12" width="161" height="236" rx="9" fill="#0b0b0b"/>
+    <rect x="22" y="24" width="28" height="28" rx="7" fill="#ff0000"/>
+    <path d="M30 31h13v4H34v4h7v4h-7v5h-4z" fill="#fff"/>
+    <rect x="58" y="31" width="77" height="6" rx="3" fill="#aaa"/>
+    <rect x="22" y="66" width="141" height="82" rx="5" fill="#5d1519"/>
+    <path d="M22 126l46-43 30 29 19-17 46 53H22z" fill="#241619"/>
+    <rect x="22" y="160" width="141" height="7" rx="3" fill="#777"/>
+    <rect x="22" y="175" width="102" height="5" rx="2" fill="#4c4c4c"/>
+    <rect x="22" y="195" width="39" height="48" rx="4" fill="#292929"/>
+    <rect x="67" y="195" width="39" height="48" rx="4" fill="#491318"/>
+    <rect x="112" y="195" width="51" height="48" rx="4" fill="#292929"/>
+  </g>
 </svg>

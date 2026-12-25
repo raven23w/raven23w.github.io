@@ -3,31 +3,39 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#090909">
+  <meta name="theme-color" content="#080808">
   <meta name="robots" content="index,follow,max-image-preview:large">
-  <title>RAVEN23 — Shared content</title>
-  <meta name="description" content="Explore movies, series, episodes, live TV and public RAVEN23 collections. Open a shared link in the RAVEN23 app or view its details here.">
+  <title>RAVEN23 — Watch. Read. Discover.</title>
+  <meta name="description" content="Discover movies, series, anime, live TV, manga, manhwa and manhua in RAVEN23 — an open-source Android entertainment app built for discovery, playback and reading.">
   <link rel="canonical" href="https://raven23w.github.io/">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="RAVEN23">
-  <meta property="og:title" content="RAVEN23 — Discover. Save. Watch.">
-  <meta property="og:description" content="Explore movies, series, episodes, live TV and public RAVEN23 collections.">
+  <meta property="og:title" content="RAVEN23 — Watch. Read. Discover.">
+  <meta property="og:description" content="Movies, series, anime, live TV, manga, manhwa and manhua — together in one Android app.">
   <meta property="og:url" content="https://raven23w.github.io/">
   <meta property="og:image" content="https://raven23w.github.io/assets/og-card.svg">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="RAVEN23 — Discover. Save. Watch.">
-  <meta name="twitter:description" content="Explore movies, series, episodes, live TV and public RAVEN23 collections.">
+  <meta name="twitter:title" content="RAVEN23 — Watch. Read. Discover.">
+  <meta name="twitter:description" content="Movies, series, anime, live TV, manga, manhwa and manhua — together in one Android app.">
   <meta name="twitter:image" content="https://raven23w.github.io/assets/og-card.svg">
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/config.js"></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "WebSite",
+    "@type": "SoftwareApplication",
     "name": "RAVEN23",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Android",
+    "softwareVersion": "4.4.0",
+    "license": "https://www.gnu.org/licenses/gpl-3.0.html",
     "url": "https://raven23w.github.io/",
-    "description": "Official RAVEN23 website and public content-link pages."
+    "downloadUrl": "https://github.com/m5ham3ds/RAVEN23",
+    "description": "An open-source Android app for discovering movies, series and anime, watching live TV, and reading manga, manhwa and manhua."
   }
   </script>
   <script type="module" src="/assets/site.js"></script>
@@ -36,27 +44,208 @@
   <header class="site-header">
     <a class="brand" href="/" aria-label="RAVEN23 home">
       <span class="brand-mark" aria-hidden="true">R</span>
-      <span>RAVEN<span class="brand-number">23</span></span>
+      <span class="brand-word">RAVEN<span>23</span></span>
     </a>
-    <nav aria-label="Main navigation">
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="#experience">Discover</a>
+      <a href="#reading">Manga &amp; more</a>
+      <a href="#player">Player</a>
       <a href="#about">About</a>
-      <a href="https://github.com/m5ham3ds/RAVEN23" rel="noopener">Source code</a>
-      
     </nav>
+    <a class="header-link" href="https://github.com/m5ham3ds/RAVEN23" rel="noopener">
+      Explore project <span aria-hidden="true">↗</span>
+    </a>
   </header>
 
   <main id="main">
     <section id="landing" class="landing">
-      <p class="eyebrow">THE OFFICIAL RAVEN23 WEBSITE</p>
-      <h1>Your watchlist.<br><span>Your library.</span></h1>
-      <p class="intro">Discover movies and series, keep your collections in sync, and share the titles you love. Open a shared link in RAVEN23 or explore its details in your browser.</p>
-      <div class="actions">
-        <a class="button button-primary" href="https://github.com/m5ham3ds/RAVEN23" rel="noopener">Open RAVEN23 project</a>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-mark"></span> THE RAVEN23 EXPERIENCE</p>
+          <h1 id="hero-title">Every story.<br><span>One place.</span></h1>
+          <p class="hero-intro">Discover movies, series and anime. Follow live channels. Read manga, manhwa and manhua. RAVEN23 brings the worlds you love into one open-source Android experience.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="https://github.com/m5ham3ds/RAVEN23" rel="noopener">
+              Explore RAVEN23 <span aria-hidden="true">↗</span>
+            </a>
+            <a class="text-link" href="#experience">Get to know the app <span aria-hidden="true">↓</span></a>
+          </div>
+          <div class="hero-proof" aria-label="Platform and project details">
+            <span><i aria-hidden="true"></i> ANDROID</span>
+            <span>PHONE · TABLET · TV</span>
+            <span>OPEN SOURCE</span>
+          </div>
+        </div>
+
+        <div class="hero-visual" aria-label="A look at the RAVEN23 app">
+          <div class="visual-orbit visual-orbit-one"></div>
+          <div class="visual-orbit visual-orbit-two"></div>
+          <div class="visual-glow"></div>
+          <div class="app-preview">
+            <div class="preview-topline">
+              <span class="preview-brand"><b>R</b> RAVEN<span>23</span></span>
+              <span class="preview-live"><i></i> DISCOVER</span>
+            </div>
+            <img src="https://raw.githubusercontent.com/m5ham3ds/RAVEN23/main/docs/screenshots/movies-home.jpg" alt="RAVEN23 movie and series discovery screen" loading="eager" fetchpriority="high">
+            <div class="preview-caption">
+              <span>YOUR NEXT<br><strong>FAVOURITE STORY</strong></span>
+              <span class="preview-caption-mark" aria-hidden="true">R23</span>
+            </div>
+          </div>
+          <div class="floating-tag tag-top"><span class="tag-icon">▶</span><span><b>WATCH</b><small>Movies · Series · Anime</small></span></div>
+          <div class="floating-tag tag-bottom"><span class="tag-icon tag-icon-read">文</span><span><b>READ</b><small>Manga · Manhwa · Manhua</small></span></div>
+          <span class="visual-index" aria-hidden="true">01 / 04</span>
+        </div>
+      </section>
+
+      <div class="category-rail" aria-label="RAVEN23 content categories">
+        <span>BUILT AROUND WHAT YOU LOVE</span>
+        <b>FILMS</b><i></i><b>SERIES</b><i></i><b>ANIME</b><i></i><b>LIVE TV</b><i></i><b>MANGA</b><i></i><b>MANHWA</b><i></i><b>MANHUA</b>
       </div>
-      <div class="landing-note" id="about">
-        <span class="status-dot" aria-hidden="true"></span>
-        Official APK downloads will be linked here when a signed GitHub Release is published. Public share pages are read-only; private library and account data stay in the app.
-      </div>
+
+      <section class="section discover-section" id="experience">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">01 / DISCOVER</p>
+            <h2>A universe of stories<br><span>to make your own.</span></h2>
+          </div>
+          <p class="section-lead">From the next big premiere to an anime you have never heard of, explore a catalogue designed to help you find what is worth your time.</p>
+        </div>
+        <div class="discover-grid">
+          <article class="discover-card discover-card-wide">
+            <div class="discover-image">
+              <img src="https://raw.githubusercontent.com/m5ham3ds/RAVEN23/main/docs/screenshots/movie-detail.jpg" alt="Movie details in the RAVEN23 app" loading="lazy">
+              <span class="image-label">01 — CINEMA &amp; TELEVISION</span>
+            </div>
+            <div class="card-copy">
+              <div><p class="card-kicker">MOVIES / SERIES</p><h3>Find your next favourite.</h3></div>
+              <p>Trending shelves, new releases, upcoming titles, genres, cast details, trailers and recommendations — all ready to explore.</p>
+            </div>
+          </article>
+          <article class="discover-card">
+            <div class="discover-image">
+              <img src="https://raw.githubusercontent.com/m5ham3ds/RAVEN23/main/docs/screenshots/episodes.jpg" alt="Episode browsing in RAVEN23" loading="lazy">
+              <span class="image-label">02 — ANIMATION</span>
+            </div>
+            <div class="card-copy">
+              <div><p class="card-kicker">ANIME</p><h3>Follow every episode.</h3></div>
+              <p>A dedicated anime destination with its own discovery shelves, genres, seasons and episode flow.</p>
+            </div>
+          </article>
+          <article class="discover-card">
+            <div class="discover-image">
+              <img src="https://raw.githubusercontent.com/m5ham3ds/RAVEN23/main/docs/screenshots/live-tv.jpg" alt="Live television in RAVEN23" loading="lazy">
+              <span class="image-label">03 — LIVE</span>
+            </div>
+            <div class="card-copy">
+              <div><p class="card-kicker">LIVE TV</p><h3>Stay with the moment.</h3></div>
+              <p>Browse channels by category, search the lineup and check scheduled programming and live events.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="reading-section section" id="reading">
+        <div class="reading-copy">
+          <p class="eyebrow">02 / TURN THE PAGE</p>
+          <h2>Not just what<br>to watch. <span>What to read.</span></h2>
+          <p>Step into a dedicated reading world for Japanese manga, Korean manhwa and Chinese manhua. Explore the catalogue, find a source, follow chapters and pick up where you left off.</p>
+          <div class="reading-points">
+            <div><span class="point-symbol">01</span><span><b>A catalogue for every origin</b><small>Browse Manga, Manhwa and Manhua separately or together.</small></span></div>
+            <div><span class="point-symbol">02</span><span><b>Your reading flow</b><small>Chapter lists, reading progress, page modes and RTL support.</small></span></div>
+            <div><span class="point-symbol">03</span><span><b>Offline chapters</b><small>Download supported chapters and continue without a connection.</small></span></div>
+          </div>
+          <p class="reading-note">Mihon-compatible sources are managed separately from video providers. Extension installation uses package and signing-certificate checks.</p>
+        </div>
+        <div class="reading-visual" aria-label="Manga, Manhwa and Manhua reading categories">
+          <div class="reading-sheet sheet-back"></div>
+          <div class="reading-sheet sheet-mid"></div>
+          <div class="reading-sheet sheet-front">
+            <div class="sheet-overline">A WORLD OF PANELS</div>
+            <div class="comic-panels">
+              <span class="comic-panel panel-one"><b>01</b><i></i></span>
+              <span class="comic-panel panel-two"><b>02</b><i></i></span>
+              <span class="comic-panel panel-three"><b>03</b><i></i></span>
+              <span class="comic-panel panel-four"><b>04</b><i></i></span>
+            </div>
+            <div class="sheet-footer"><span>READ AT YOUR PACE</span><b>R23 / READER</b></div>
+          </div>
+          <div class="reading-stamp">MANGA<br><span>MANHWA</span><br>MANHUA</div>
+        </div>
+      </section>
+
+      <section class="section player-section" id="player">
+        <div class="section-heading player-heading">
+          <div><p class="eyebrow">03 / PRESS PLAY</p><h2>Your screen.<br><span>Your rules.</span></h2></div>
+          <p class="section-lead">A flexible playback experience with detailed controls, source choices and subtitle tools — plus an offline library for supported downloads.</p>
+        </div>
+        <div class="player-layout">
+          <div class="player-image">
+            <img src="https://raw.githubusercontent.com/m5ham3ds/RAVEN23/main/docs/screenshots/player.jpg" alt="RAVEN23 video player controls" loading="lazy">
+            <span class="player-image-tag">THE RAVEN23 PLAYER</span>
+          </div>
+          <div class="player-features">
+            <article><span class="feature-number">01</span><div><h3>Flexible video sources</h3><p>Playback support for HLS, DASH and direct MP4 streams, with source and quality choices.</p></div></article>
+            <article><span class="feature-number">02</span><div><h3>Subtitles that fit</h3><p>Search external subtitles, load local SRT or VTT files, and adjust the way they look.</p></div></article>
+            <article><span class="feature-number">03</span><div><h3>Take it offline</h3><p>Manage background downloads, subtitles and your downloaded media from a dedicated offline library.</p></div></article>
+          </div>
+        </div>
+        <div class="download-strip">
+          <img src="https://raw.githubusercontent.com/m5ham3ds/RAVEN23/main/docs/screenshots/downloads.jpg" alt="RAVEN23 offline downloads library" loading="lazy">
+          <div><p class="card-kicker">READY WHEN YOU ARE</p><h3>Your library goes beyond the stream.</h3><p>Keep supported downloads inside the app, or export eligible completed files to your device.</p></div>
+          <span class="download-mark" aria-hidden="true">↓</span>
+        </div>
+      </section>
+
+      <section class="library-section section" id="library">
+        <div class="section-heading">
+          <div><p class="eyebrow">04 / MAKE IT YOURS</p><h2>Keep the stories<br><span>close at hand.</span></h2></div>
+          <p class="section-lead">RAVEN23 gives your favourites a home, from saved titles and playlists to watch progress and reading history.</p>
+        </div>
+        <div class="library-grid">
+          <article><span class="library-icon">＋</span><h3>My List</h3><p>Save movies and series you want to come back to.</p></article>
+          <article><span class="library-icon">▤</span><h3>Playlists</h3><p>Organise titles into collections and share public lists.</p></article>
+          <article><span class="library-icon">◷</span><h3>Continue watching</h3><p>Pick up a movie or episode from your saved progress.</p></article>
+          <article><span class="library-icon">↧</span><h3>Offline library</h3><p>Keep track of downloads and media available on your device.</p></article>
+        </div>
+        <p class="library-footnote">Public share pages on this website are read-only. Your private account and library details stay in the app.</p>
+      </section>
+
+      <section class="device-section">
+        <div class="device-copy">
+          <p class="eyebrow">05 / WHERE YOU WATCH</p>
+          <h2>Small screen.<br><span>Big screen.</span></h2>
+          <p>RAVEN23 adapts across Android phones, tablets and Android TV, with touch-friendly browsing or remote-control navigation when you settle in.</p>
+          <div class="device-tags"><span>ANDROID PHONE</span><span>TABLET</span><span>ANDROID TV</span></div>
+        </div>
+        <div class="device-visual" aria-hidden="true">
+          <div class="device-phone"><span></span><i></i></div>
+          <div class="device-tablet"><span></span></div>
+          <div class="device-tv"><span></span><i></i></div>
+          <div class="device-base"></div>
+        </div>
+      </section>
+
+      <section class="about-section section" id="about">
+        <p class="eyebrow">06 / BUILT IN THE OPEN</p>
+        <div class="about-layout">
+          <div><h2>Entertainment,<br><span>without the black box.</span></h2><p>RAVEN23 is an open-source project built to bring discovery, playback and reading together. Explore the code, follow the work and see how the app grows.</p></div>
+          <div class="about-side">
+            <div><b>GPL-3.0</b><span>Open-source licence</span></div>
+            <div><b>ANDROID</b><span>Phone, tablet &amp; TV</span></div>
+            <a class="button button-primary" href="https://github.com/m5ham3ds/RAVEN23" rel="noopener">View source code <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+        <div class="disclaimer"><span class="disclaimer-mark">i</span><p>RAVEN23 does not host or upload video content. Availability and playback depend on third-party sources and services. This project is not affiliated with TMDB or independent content providers.</p></div>
+      </section>
+
+      <section class="closing-cta">
+        <p class="eyebrow">YOUR NEXT STORY STARTS HERE</p>
+        <h2>Meet <span>RAVEN23.</span></h2>
+        <p>Explore the project, follow development and find official release information in the source repository.</p>
+        <a class="button button-primary" href="https://github.com/m5ham3ds/RAVEN23" rel="noopener">Open the RAVEN23 project <span aria-hidden="true">↗</span></a>
+        <small>Official APK downloads will be listed here when a signed GitHub Release is published.</small>
+      </section>
     </section>
 
     <section id="share-view" class="share-view" hidden aria-live="polite" aria-busy="true">
@@ -72,8 +261,10 @@
   </main>
 
   <footer class="site-footer">
-    <span>© <span id="year">2026</span> RAVEN23</span>
-    <span>Official website · <a href="https://github.com/raven23w/raven23w.github.io" rel="noopener">Website source</a></span>
+    <a class="footer-brand" href="/" aria-label="RAVEN23 home"><span>R</span> RAVEN<span>23</span></a>
+    <p>Stories to watch. Worlds to read.</p>
+    <div class="footer-links"><a href="https://github.com/m5ham3ds/RAVEN23" rel="noopener">App source</a><a href="https://github.com/raven23w/raven23w.github.io" rel="noopener">Website source</a><a href="https://github.com/m5ham3ds/RAVEN23/blob/main/LICENSE" rel="noopener">GPL-3.0</a></div>
+    <small>© <span id="year">2026</span> RAVEN23</small>
   </footer>
 </body>
 </html>

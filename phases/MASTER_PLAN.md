@@ -14,3 +14,6 @@ Publish `/.well-known/assetlinks.json` only after confirming the installed relea
 
 ## Phase 05 — End-to-end acceptance
 Test every share type from the app, Android cold/warm start, browser open, shared list visibility/revocation, no-data errors, and mobile/desktop display. Update all `phases` reports and verify CI.
+
+## Phase 06 — Official product homepage and identity alignment
+Build a product-led landing page from the actual RAVEN23 app implementation. Match its #FF0000 accent, Figtree typography and dark visual language; accurately cover Movies, Series, Anime, Live TV, Manga/Manhwa/Manhua, playback, subtitles, downloads, personal library and Android device support. Preserve static GitHub Pages hosting, existing share routes, privacy boundaries and the no-fake-APK rule. Add automated content/layout contract checks and a phase report.

@@ -16,17 +16,17 @@ COMPLETED (static site and URL parser)
 - [x] GitHub Pages deployment workflow succeeded from `main` root.
 - [ ] Verify `/`, `/m/550`, `/t/1396`, `/list/{code}` over public HTTPS from a browser/device. The web inspection endpoint could not access the deployed host, so this is not claimed.
 
-## External integration blockers
+## External integration status
 
-- Backend public media metadata endpoint and `TMDB_API_KEY` environment variable are not yet confirmed live.
-- Backend CORS must allow only `https://raven23w.github.io`.
+- [x] Owner confirmed the TMDB key was added to Render and movie/TV metadata started working on 25 December 2026.
+- [ ] Verify exact-origin CORS for `https://raven23w.github.io` and public media/share requests over HTTPS.
+- [ ] Verify public playlist visibility and revocation against the live backend.
+- [ ] RAVEN23 account-library persistence and cross-session list retention remain a separate app/backend issue; this website does not read private account data.
 - [x] Extract and cross-check the CI APK signing certificate SHA-256 from APK Signature Scheme v2. It matches the previously observed CI APK SHA-1.
 - [x] Add `/.well-known/assetlinks.json` for package `com.m5ham3ds.raven23` and the verified CI signing certificate.
-- Android App Links device verification is still pending; a separately signed production key would need an additional fingerprint.
-- Per-title social crawler previews cannot be completed by GitHub Pages alone; see W-005.
-
-No paid resource or custom domain has been created.
-
+- [ ] Android App Links device verification is still pending; a separately signed production key would need an additional fingerprint.
+- [ ] Per-title social crawler previews cannot be completed by GitHub Pages alone; see W-005.
+- [x] No paid resource or custom domain has been created.
 
 ## Phase 02 — Data integration and external setup
 
@@ -35,14 +35,26 @@ IN PROGRESS
 - [x] Add browser-side rendering for media and public playlists.
 - [x] Add backend read-only TMDB proxy endpoints with a server-side key boundary.
 - [x] Preserve public-list no-store behavior for immediate privacy revocation.
-- [ ] Wait for backend CI and Render deployment of the corrected HTTP error-status handling.
-- [ ] Configure exact-origin CORS and new public playlist URL base on Render.
-- [ ] Add `TMDB_API_KEY` directly in Render Dashboard; do not commit or paste it into chat.
-- [ ] Verify actual browser requests and media/list routes against the live backend.
+- [x] Owner confirmed the TMDB API key is configured in Render.
+- [ ] Verify exact-origin CORS and actual browser requests for media/list routes against the live backend.
+- [ ] Verify the corrected backend HTTP error-status handling is deployed.
 
+## Phase 06 — Product homepage and app identity
+
+IMPLEMENTED IN SOURCE — CI/deployment and browser acceptance pending
+
+- [x] Audit the RAVEN23 app README, Figtree/colour tokens, navigation, media and Manga phase records.
+- [x] Replace the minimal homepage with a multi-section product landing page based on confirmed app capabilities.
+- [x] Align the website accent to `#FF0000`, use Figtree and maintain the app's dark visual language.
+- [x] Update `404.html` without removing share-page route mount points.
+- [x] Update favicon and social preview card.
+- [x] Add homepage feature, brand, route-shell and privacy contract tests.
+- [x] Leave route parsing, share-rendering JavaScript and API configuration untouched.
+- [ ] Website checks pass on the new main commit.
+- [ ] Confirm GitHub Pages deployment and verify the public website on phone and desktop.
 
 ## Website download CTA audit — 25 December 2026
 
-- [x] Checked the RAVEN23 GitHub Releases API; there is currently no published release.
-- [x] Replaced the broken latest-release links with a valid project repository link and explanatory copy.
+- [x] Checked the RAVEN23 GitHub Releases API; there is currently no published signed release.
+- [x] Keep the project-source link and transparent release notice.
 - [ ] Add a dedicated APK download CTA only after an actual signed GitHub Release exists.
