@@ -2,7 +2,7 @@
 
 ## Phase 09 — Bilingual catalogue search and localization
 
-Add live TMDB-backed search for movies and TV in English and Arabic, including bounded spelling correction, title-token matching, result suggestions and responsive keyboard-accessible interactions. Keep TMDB credentials exclusively in the Laravel runtime; the public website calls only the read-only Laravel proxy. English remains the default site language; Arabic must translate the complete homepage, shared media pages, search states and navigation, apply RTL direction and Arabic typography, and persist language choice. Preserve share routes, app deep links, public-list privacy boundaries, free GitHub Pages hosting and the existing app-repository privacy boundary. Completion requires website CI/Pages deployment, all four backend CI gates on one SHA, explicit Render deployment authorization and browser/device acceptance.
+Add live TMDB-backed search for movies and TV in English and Arabic, including bounded spelling correction, title-token matching, result suggestions and responsive keyboard-accessible interactions. Keep TMDB credentials exclusively in the Laravel runtime; the public website calls only the read-only Laravel proxy. English remains the default site language; Arabic must translate the complete homepage, shared media pages, search states and navigation, apply RTL direction and Arabic typography, and persist language choice. Preserve share routes, app deep links, public-list privacy boundaries, free GitHub Pages hosting and the existing app-repository privacy boundary. Website CI/Pages deployment passed on site SHA `6c460ca144d675bb0bc42ae214d51d5200c7c6a2` (later phase-report commit `429f5b8` also passed). Backend search-route main SHA `27fb64fdcb3a33a47bc39f8f6e66d20b7ed155fc` passed Docker #51723394414, Authentication #51723394468, Pint #51723394380 and Security #51723394356; route throttle is 60/minute and Render deploy `dep-dcmut9lckfvc7389hr20` is LIVE. The site now paces live search requests and guards RTL viewport position. Final end-user/browser verification remains open until a fresh HTTP 200 search result is observed.
 
 
 ## Phase 09 operational boundary
@@ -12,7 +12,7 @@ The TMDB search endpoint indexes movies and TV titles (including anime when cata
 
 ## Phase09 backend CI acceptance — 25 December 2026
 
-Backend search API main SHA `649cc48ffd5b6cf287c83908fad989ecc66a36c1` passed all four backend gates: Docker #51711927119, Authentication #51711927130, Pint #51711927116 and Security #51711927122. The website UI is published, but search results remain dependent on an explicit Render deployment, exact-origin CORS allowlisting, and live browser verification.
+Backend search API main SHA `649cc48ffd5b6cf287c83908fad989ecc66a36c1` passed all four backend gates: Docker #51711927119, Authentication #51711927130, Pint #51711927116 and Security #51711927122. The website UI is published; the search endpoint is deployed on Render and the exact-origin CORS response is confirmed. Final acceptance still needs a fresh live browser search request after the last deploy.
 
 
 ## Phase 10 — Search burst prevention and RTL viewport stability

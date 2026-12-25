@@ -7,4 +7,4 @@ The public website provides bilingual movie/TV search through the Laravel TMDB p
 The search endpoint is GET /api/v1/public/media/search?query=...&language=en-US|ar-SA. It must be deployed to the backend before live website search can return results; see phases/STATUS.md for CI/deployment acceptance.
 
 
-Before search can run from the public browser, ensure Render's `CORS_ALLOWED_ORIGINS` explicitly contains `https://raven23w.github.io`. Wildcard origins are not permitted. The API must be deployed to Render separately; Auto Deploy is disabled.
+Render's deployed search endpoint returns the exact `Access-Control-Allow-Origin: https://raven23w.github.io` header. The API route budget is 60 requests/minute; the website debounces, spaces and caches live search queries. Do not use wildcard CORS or expose `TMDB_API_KEY`. A new end-user search request after the latest deploy remains the last live acceptance check.

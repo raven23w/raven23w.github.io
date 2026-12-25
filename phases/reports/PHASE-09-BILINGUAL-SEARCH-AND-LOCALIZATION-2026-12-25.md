@@ -48,12 +48,13 @@ Add public movie/TV search to the website for English and Arabic, correct likely
 - [x] Website checks passed on `689734edd98d073ec513d432c1c26addd5e603d0` (run `51709319740`).
 - [x] GitHub Pages deployment passed on the same website commit (run `51709318428`).
 - [x] Backend Docker/PostgreSQL, Authentication, Security and Pint passed on Backend main SHA `649cc48ffd5b6cf287c83908fad989ecc66a36c1` (Docker #51711927119, Authentication #51711927130, Pint #51711927116, Security #51711927122).
-- [ ] Verify exact-origin Render CORS for `https://raven23w.github.io`, then obtain deployment approval and verify the public HTTPS API.
+- [x] Render responses confirmed exact-origin CORS for `https://raven23w.github.io`.
+- [x] Backend search route was deployed to the existing Render service; latest service deploy `dep-dcmv28om7kps73flrnrg` is LIVE on backend docs SHA `0fa7964c6a6eb62322b69807431fa7df571694de` (search code/60-min route shipped in `27fb64f`).
 - [ ] Real-phone and desktop browser acceptance is performed.
 
 ## Operational limitation
 
-The backend's Render Auto Deploy is disabled. The website search source can be published independently, but results cannot work against the live service until the new Laravel API commit is deployed. No Render deployment, production database operation, credential change or paid resource is included in this phase.
+The Render service currently has Auto Deploy enabled. The updated Laravel search API is deployed and the exact Pages CORS origin is observed in response headers. Render logs showed the old implementation's live search burst (99/100 HTTP 429 under a 20/minute throttle); the API route limit is now 60/minute and the site paces/caches requests. No production database operation, credential value change or paid resource was included. A fresh post-final-deploy user/browser request is still needed to confirm HTTP 200 suggestions end-to-end; no such request had appeared in the logs at report time.
 
 
 ## Phase 10 — Search throttling and stable responsive RTL repair (25 December 2026)
