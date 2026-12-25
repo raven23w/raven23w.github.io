@@ -20,6 +20,6 @@ Make the official RAVEN23 homepage expose its brand identity and a crawler-frien
 
 ## Verification
 
-- [ ] Website checks pass on final main SHA.
-- [ ] GitHub Pages build and deploy succeed on the same SHA.
-- [ ] Actual WhatsApp link preview displays the RAVEN23 site name and image on a physical device.
+- [x] Website checks #51811938957 pass on main SHA 9e7b0d22074fde7c3aadf51fc171abeaff281615.
+- [x] GitHub Pages build/deploy #51811937061 succeeds on the same SHA.
+- [ ] Actual WhatsApp link preview displays the RAVEN23 site name and image on a physical device (owner-device acceptance pending).

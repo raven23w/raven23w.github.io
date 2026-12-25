@@ -124,3 +124,13 @@ IMPLEMENTED / DEPLOYED — website search pacing, 429 handling and viewport/RTL 
 - Add explicit Open Graph JPEG type, secure URL and accessible image text, plus Twitter image alt metadata.
 - Dynamic movie/series/season/episode previews are server-rendered by the Backend Phase 18 routes; the static Pages site remains the branded canonical landing experience.
 - Automated checks now require crawler-readable image metadata on both the homepage and fallback HTML. Actual WhatsApp cache refresh and device acceptance remain pending.
+
+
+### Phase 11 automated acceptance — 25 December 2026
+
+Website source SHA: 9e7b0d22074fde7c3aadf51fc171abeaff281615
+- [x] Website checks #51811938957 SUCCESS.
+- [x] GitHub Pages build/deployment #51811937061 SUCCESS.
+- [x] index.html and 404.html expose initial-HTML Open Graph and Twitter metadata using a JPEG social image and RAVEN23 brand identity.
+- [x] The per-item preview responsibility is handled by Backend Phase 18; GitHub Pages remains the canonical destination.
+- [ ] Real WhatsApp preview refresh and device display/tap-through remain to be checked on the owner's phone.
