@@ -47,7 +47,7 @@ Add public movie/TV search to the website for English and Arabic, correct likely
 - [x] Add website and backend automated test coverage.
 - [x] Website checks passed on `689734edd98d073ec513d432c1c26addd5e603d0` (run `51709319740`).
 - [x] GitHub Pages deployment passed on the same website commit (run `51709318428`).
-- [ ] Backend Docker/PostgreSQL, Authentication, Security and Pint pass on the final backend documentation SHA `0d498dd6329ab7f5a61011e45d7ba0bf8d35e77d`.
+- [x] Backend Docker/PostgreSQL, Authentication, Security and Pint passed on Backend main SHA `649cc48ffd5b6cf287c83908fad989ecc66a36c1` (Docker #51711927119, Authentication #51711927130, Pint #51711927116, Security #51711927122).
 - [ ] Verify exact-origin Render CORS for `https://raven23w.github.io`, then obtain deployment approval and verify the public HTTPS API.
 - [ ] Real-phone and desktop browser acceptance is performed.
 

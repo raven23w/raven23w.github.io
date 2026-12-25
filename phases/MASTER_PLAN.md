@@ -8,3 +8,8 @@ Add live TMDB-backed search for movies and TV in English and Arabic, including b
 ## Phase 09 operational boundary
 
 The TMDB search endpoint indexes movies and TV titles (including anime when catalogued by TMDB). It does not index manga/manhwa/manhua; those need a separate reading-catalogue source. Browser access requires the exact Pages origin `https://raven23w.github.io` in Render `CORS_ALLOWED_ORIGINS`. Do not use wildcard CORS or expose the TMDB key to the website.
+
+
+## Phase09 backend CI acceptance — 25 December 2026
+
+Backend search API main SHA `649cc48ffd5b6cf287c83908fad989ecc66a36c1` passed all four backend gates: Docker #51711927119, Authentication #51711927130, Pint #51711927116 and Security #51711927122. The website UI is published, but search results remain dependent on an explicit Render deployment, exact-origin CORS allowlisting, and live browser verification.
