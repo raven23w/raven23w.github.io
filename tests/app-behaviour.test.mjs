@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { getOpenAppHref, getOpenSharedHref } from '../assets/app-links.js';
+import { t } from '../assets/i18n.js';
 
 const homepage = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const fallback = readFileSync(new URL('../404.html', import.meta.url), 'utf8');
@@ -153,4 +154,70 @@ test('the shared page CTA targets the current media URL in the RAVEN23 app', () 
   assert.match(client, /getOpenSharedHref/);
   assert.match(client, /currentUrl/);
   assert.match(client, /Open this shared RAVEN23 title in the app/);
+});
+
+
+test('English is the default language and Arabic translations cover the main navigation and product', () => {
+  assert.equal(t('nav_discover', 'en'), 'Discover');
+  assert.equal(t('nav_discover', 'ar'), 'اكتشف');
+  assert.equal(t('hero_title', 'ar'), 'كل الحكايات.<br><span>في مكان واحد.</span>');
+  assert.equal(t('open_app', 'en'), 'Open RAVEN23');
+  assert.equal(t('open_app', 'ar'), 'فتح RAVEN23');
+  assert.equal(t('switch_language', 'en'), 'العربية');
+  assert.equal(t('switch_language', 'ar'), 'English');
+  assert.equal(t('search_placeholder', 'ar'), 'ابحث عن فيلم أو مسلسل أو أنمي…');
+});
+
+test('both the homepage and share-route fallback expose the bilingual search and language control', () => {
+  for (const document of [homepage, fallback]) {
+    assert.match(document, /id="site-search-form"/);
+    assert.match(document, /id="site-search-input"/);
+    assert.match(document, /role="combobox"/);
+    assert.match(document, /id="search-suggestions"/);
+    assert.match(document, /id="site-language-toggle"/);
+  }
+});
+
+test('the site uses the public Laravel search proxy without browser credentials or TMDB keys', () => {
+  const config = readFileSync(new URL('../assets/config.js', import.meta.url), 'utf8');
+  const appLinks = readFileSync(new URL('../assets/app-links.js', import.meta.url), 'utf8');
+  assert.match(client, /public\/media\/search/);
+  assert.match(client, /credentials:\s*'omit'/);
+  assert.match(client, /AbortController/);
+  assert.match(client, /corrected_query/);
+  assert.match(client, /matched_terms/);
+  assert.match(client, /setTimeout\(\(\) => performSearch\(query\), 380\)/);
+  assert.match(client, /tmdbLocale\(\)/);
+  for (const source of [client, config, appLinks]) {
+    assert.doesNotMatch(source, /TMDB_API_KEY|api_key\s*[:=]\s*['"][^'"]+/i);
+  }
+});
+
+test('English and Arabic language selection updates document direction, metadata and stored locale', () => {
+  const locale = readFileSync(new URL('../assets/i18n.js', import.meta.url), 'utf8');
+  assert.match(locale, /localStorage\.getItem\(LOCALE_KEY\)/);
+  assert.match(locale, /localStorage\.setItem\(LOCALE_KEY, value\)/);
+  assert.match(locale, /doc\.documentElement\.lang = language/);
+  assert.match(locale, /doc\.documentElement\.dir = language === 'ar' \? 'rtl' : 'ltr'/);
+  assert.match(locale, /og:title/);
+  assert.match(locale, /twitter:title/);
+  assert.match(client, /currentLocale = saveLocale/);
+  assert.match(client, /openRoute\(activeRoute\)/);
+});
+
+test('Arabic mode has a dedicated font, direction-aware layout and responsive search suggestions', () => {
+  assert.match(homepage, /Noto\+Sans\+Arabic/);
+  assert.match(stylesheet, /html\[dir="rtl"\]/);
+  assert.match(stylesheet, /font-family:"Noto Sans Arabic"/);
+  assert.match(stylesheet, /@media \(max-width:700px\)[\s\S]*?site-search-region/);
+  assert.match(stylesheet, /search-suggestions/);
+  assert.match(stylesheet, /prefers-reduced-motion/);
+});
+
+test('dynamic shared media pages use the selected TMDB locale and translated labels', () => {
+  assert.match(client, /language=\$\{tmdbLocale\(\)\}/);
+  assert.match(client, /t\('shared_movie'\)/);
+  assert.match(client, /t\('shared_episode'\)/);
+  assert.match(client, /t\('overview'\)/);
+  assert.match(client, /t\('open_in_app'\)/);
 });

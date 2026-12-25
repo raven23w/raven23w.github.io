@@ -92,3 +92,21 @@ IMPLEMENTED — website checks and GitHub Pages deployment passed on commit 5947
 - [x] Website Node tests pass on commit 5947221cc7181492d56c360b0817f8a9b1b137db (run 51699200565).\n- [x] GitHub Pages build and deployment pass on the same commit (run 51699198765).
 - [ ] Verify movie, series, episode and playlist pages visually in Android Chrome and desktop browser.
 - [ ] Verify Open in RAVEN23 launches the exact selected item with the updated APK installed.
+
+
+## Phase 09 — Bilingual catalogue search and English/Arabic localization
+
+IN_PROGRESS — website source and backend API source are implemented. Final CI and Render deployment/browser acceptance remain pending.
+
+- [x] Add the Laravel read-only TMDB search endpoint for English/Arabic with title-token filtering.
+- [x] Add cached typo-correction suggestions based on TMDB trending title vocabulary.
+- [x] Add live search UI, suggestions, spelling correction choice, keyboard interaction and responsive styling.
+- [x] Keep the TMDB key server-side; the browser calls only the Laravel proxy without credentials.
+- [x] Add English-default and Arabic translations with persistent language choice.
+- [x] Apply Arabic RTL to homepage and share pages, including metadata and the search bar; use Noto Sans Arabic.
+- [x] Localize dynamic movie/TV/episode/playlist share content and request TMDB detail data in the chosen language.
+- [x] Add website tests for language dictionaries, route fallback, search API usage, security and responsive RTL.
+- [ ] Website checks and GitHub Pages deployment pass on the final site commit.
+- [ ] Backend Docker/PostgreSQL, Authentication, Security and Pint gates pass on the backend API commit.
+- [ ] Deploy the backend API to the existing Render service and verify the public endpoint over HTTPS. Render Auto Deploy is disabled and deployment requires separate owner approval.
+- [ ] Verify search suggestions and language toggle on a real Android phone and desktop browser.

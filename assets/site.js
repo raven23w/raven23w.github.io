@@ -1,5 +1,6 @@
 import { parseRoute } from './routes.js';
 import { getOpenAppHref, getOpenSharedHref } from './app-links.js';
+import { applyLocale, loadLocale, saveLocale, t } from './i18n.js';
 
 const config = window.RAVEN23_CONFIG || {};
 const apiBase = String(config.apiBaseUrl || '').replace(/\/+$/, '');
@@ -11,6 +12,21 @@ const notFound = document.getElementById('not-found');
 const currentUrl = `${window.location.origin}${window.location.pathname}${window.location.search}`;
 
 document.getElementById('year').textContent = String(new Date().getFullYear());
+
+let currentLocale = loadLocale();
+applyLocale(currentLocale);
+const tmdbLocale = () => currentLocale === 'ar' ? 'ar-SA' : 'en-US';
+
+const languageToggle = document.getElementById('site-language-toggle');
+languageToggle?.addEventListener('click', () => {
+  currentLocale = saveLocale(currentLocale === 'ar' ? 'en' : 'ar');
+  applyLocale(currentLocale);
+  hideSearchSuggestions();
+  const activeRoute = parseRoute(window.location.pathname, window.location.search);
+  if (activeRoute.type !== 'home' && activeRoute.type !== 'not-found') openRoute(activeRoute);
+  const query = searchInput?.value.trim() || '';
+  if (query.length >= 2) performSearch(query);
+});
 
 const appFallbackUrl = `${siteUrl}/#get-app`;
 for (const link of document.querySelectorAll('[data-open-app]')) {
@@ -29,7 +45,7 @@ function setMenuOpen(open, restoreFocus = false) {
   document.body.classList.toggle('menu-open', menuOpen);
   if (menuToggle) {
     menuToggle.setAttribute('aria-expanded', String(menuOpen));
-    menuToggle.setAttribute('aria-label', menuOpen ? 'Close navigation menu' : 'Open navigation menu');
+    menuToggle.setAttribute('aria-label', menuOpen ? t('menu_close') : t('menu_open'));
   }
   if (siteNav) {
     siteNav.inert = mobileMenuQuery.matches && !menuOpen;
@@ -81,6 +97,221 @@ if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && revealTarg
   } else revealTargets.forEach((element) => element.classList.add('is-visible'));
 }
 
+
+// Bilingual live search. The browser calls only the Laravel public proxy;
+// the TMDB key and typo-correction vocabulary remain server-side.
+const searchForm = document.getElementById('site-search-form');
+const searchInput = document.getElementById('site-search-input');
+const searchSubmit = document.getElementById('site-search-submit');
+const searchSuggestions = document.getElementById('search-suggestions');
+const searchStatus = document.getElementById('search-status');
+let searchDebounce = null;
+let searchController = null;
+let lastSearchResults = [];
+
+function setSearchExpanded(expanded) {
+  searchInput?.setAttribute('aria-expanded', String(Boolean(expanded)));
+}
+
+function hideSearchSuggestions() {
+  if (searchSuggestions) {
+    searchSuggestions.hidden = true;
+    searchSuggestions.replaceChildren();
+  }
+  if (searchStatus) searchStatus.hidden = true;
+  setSearchExpanded(false);
+  lastSearchResults = [];
+}
+
+function setSearchStatus(message) {
+  if (!searchStatus) return;
+  searchStatus.textContent = message || '';
+  searchStatus.hidden = !message;
+}
+
+function searchImage(path) {
+  if (typeof path !== 'string' || !path.startsWith('/')) return '';
+  return tmdbImage(path, 'w92');
+}
+
+function renderSearchResults(payload) {
+  if (!searchSuggestions) return;
+  searchSuggestions.replaceChildren();
+  const query = String(payload.query || '');
+  const corrected = typeof payload.corrected_query === 'string' &&
+    payload.corrected_query.trim().toLocaleLowerCase() !== query.trim().toLocaleLowerCase()
+    ? payload.corrected_query.trim()
+    : '';
+
+  if (corrected) {
+    const correction = make('button', 'search-correction');
+    correction.type = 'button';
+    correction.append(
+      make('span', '', t('search_did_you_mean') + ':'),
+      make('strong', '', corrected),
+    );
+    correction.addEventListener('click', () => {
+      if (searchInput) searchInput.value = corrected;
+      performSearch(corrected);
+    });
+    searchSuggestions.append(correction);
+  }
+
+  const results = Array.isArray(payload.results) ? payload.results : [];
+  lastSearchResults = results;
+
+  if (results.length === 0) {
+    searchSuggestions.append(make('div', 'search-feedback', t('search_empty')));
+  } else {
+    for (const item of results) {
+      if (!item || !Number.isInteger(Number(item.id)) ||
+          !['movie', 'tv'].includes(item.media_type)) continue;
+
+      const link = make('a', 'search-suggestion');
+      link.href = item.media_type === 'tv' ? '/t/' + item.id : '/m/' + item.id;
+      link.setAttribute('role', 'option');
+      link.setAttribute('aria-selected', 'false');
+      link.dataset.matchedTerms = Array.isArray(item.matched_terms)
+        ? item.matched_terms.join(' ')
+        : '';
+
+      const poster = make('span', 'search-suggestion-poster');
+      const imageUrl = searchImage(item.poster_path);
+      if (imageUrl) {
+        const image = make('img');
+        image.src = imageUrl;
+        image.alt = '';
+        image.loading = 'lazy';
+        image.referrerPolicy = 'no-referrer';
+        image.addEventListener('error', () => { poster.textContent = 'R23'; }, { once: true });
+        poster.append(image);
+      } else {
+        poster.textContent = 'R23';
+      }
+
+      const title = item.title || item.name || item.original_title || item.original_name || 'RAVEN23';
+      const copy = make('span', 'search-suggestion-copy');
+      copy.append(make('span', 'search-suggestion-title', title));
+      const date = item.release_date || item.first_air_date || '';
+      const year = /^\d{4}/.test(date) ? date.slice(0, 4) : '';
+      const kind = item.media_type === 'tv' ? t('search_series') : t('search_movie');
+      copy.append(make('span', 'search-suggestion-meta', [kind, year].filter(Boolean).join(' · ')));
+      link.append(poster, copy, make('span', 'search-suggestion-kind', kind));
+      searchSuggestions.append(link);
+    }
+    if (!searchSuggestions.querySelector('.search-suggestion')) {
+      searchSuggestions.append(make('div', 'search-feedback', t('search_empty')));
+    }
+  }
+
+  searchSuggestions.hidden = false;
+  if (searchStatus) searchStatus.hidden = true;
+  setSearchExpanded(true);
+}
+
+async function performSearch(rawQuery) {
+  const query = String(rawQuery || '').trim().replace(/\s+/gu, ' ');
+  if (query.length < 2 || !apiBase) {
+    hideSearchSuggestions();
+    if (!apiBase && query.length >= 2) setSearchStatus(t('search_error'));
+    return;
+  }
+
+  if (searchController) searchController.abort();
+  searchController = new AbortController();
+  const controller = searchController;
+  if (searchSuggestions) {
+    searchSuggestions.replaceChildren(make('div', 'search-feedback', t('search_loading')));
+    searchSuggestions.hidden = false;
+  }
+  setSearchExpanded(true);
+  if (searchStatus) searchStatus.hidden = true;
+  if (searchSubmit) searchSubmit.disabled = true;
+
+  const params = new URLSearchParams({ query, language: tmdbLocale(), page: '1' });
+  try {
+    const response = await fetch(apiBase + '/public/media/search?' + params.toString(), {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+      credentials: 'omit',
+      cache: 'no-store',
+      redirect: 'error',
+      signal: controller.signal,
+    });
+    if (!response.ok) throw new Error('search_http_' + response.status);
+    const payload = await response.json();
+    if (controller.signal.aborted ||
+        searchInput?.value.trim().replace(/\s+/gu, ' ') !== query) return;
+    renderSearchResults(payload);
+  } catch (error) {
+    if (error?.name === 'AbortError' || controller.signal.aborted) return;
+    if (searchSuggestions) {
+      searchSuggestions.replaceChildren(make('div', 'search-feedback', t('search_error')));
+      searchSuggestions.hidden = false;
+      setSearchExpanded(true);
+    }
+  } finally {
+    if (searchController === controller && searchSubmit) searchSubmit.disabled = false;
+  }
+}
+
+if (searchForm && searchInput) {
+  searchForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (searchDebounce) window.clearTimeout(searchDebounce);
+    performSearch(searchInput.value);
+  });
+  searchInput.addEventListener('input', () => {
+    if (searchDebounce) window.clearTimeout(searchDebounce);
+    const query = searchInput.value.trim();
+    if (query.length < 2) {
+      if (searchController) searchController.abort();
+      hideSearchSuggestions();
+      return;
+    }
+    searchDebounce = window.setTimeout(() => performSearch(query), 380);
+  });
+  searchInput.addEventListener('focus', () => {
+    if (lastSearchResults.length && searchSuggestions) {
+      searchSuggestions.hidden = false;
+      setSearchExpanded(true);
+    }
+  });
+  searchInput.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') hideSearchSuggestions();
+    if (event.key === 'ArrowDown') {
+      const first = searchSuggestions?.querySelector('.search-suggestion, .search-correction');
+      if (first) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+  });
+  searchSuggestions?.addEventListener('keydown', (event) => {
+    const options = [...searchSuggestions.querySelectorAll('.search-suggestion, .search-correction')];
+    const current = options.indexOf(document.activeElement);
+    if (event.key === 'Escape') {
+      hideSearchSuggestions();
+      searchInput.focus();
+    } else if (event.key === 'ArrowDown' && current >= 0 && current < options.length - 1) {
+      event.preventDefault();
+      options[current + 1].focus();
+    } else if (event.key === 'ArrowUp' && current > 0) {
+      event.preventDefault();
+      options[current - 1].focus();
+    } else if (event.key === 'ArrowUp' && current === 0) {
+      event.preventDefault();
+      searchInput.focus();
+    }
+  });
+  document.addEventListener('pointerdown', (event) => {
+    if (!event.target.closest('#site-search-region')) hideSearchSuggestions();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !searchSuggestions?.hidden) hideSearchSuggestions();
+  });
+}
+
 function make(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
@@ -122,7 +353,7 @@ function tmdbImage(path, size = 'w780') {
 }
 
 function openAppLink() {
-  const link = make('a', 'button button-primary', 'Open in RAVEN23');
+  const link = make('a', 'button button-primary', t('open_in_app'));
   link.href = getOpenSharedHref(
     navigator.userAgent,
     currentUrl,
@@ -157,7 +388,7 @@ function renderMessage({ eyebrow = 'RAVEN23 LINK', title, description, chips = [
 }
 
 function makeHomeLink() {
-  const link = make('a', 'button button-secondary', 'RAVEN23 home');
+  const link = make('a', 'button button-secondary', t('home_button'));
   link.href = '/';
   return link;
 }
@@ -166,7 +397,7 @@ function formatDate(value) {
   if (!value || typeof value !== 'string') return '';
   const date = new Date(`${value}T00:00:00Z`);
   if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone: 'UTC' }).format(date);
+  return new Intl.DateTimeFormat(currentLocale === 'ar' ? 'ar' : 'en', { dateStyle: 'medium', timeZone: 'UTC' }).format(date);
 }
 
 function mediaTitle(media, type) {
@@ -211,12 +442,12 @@ function renderMediaPage({ media, episode = null, season = null, kind, route }) 
   }
 
   const copy = make('div', 'share-copy');
-  copy.append(make('p', 'eyebrow', episode ? 'SHARED EPISODE' : season ? 'SHARED SEASON' : kind === 'movie' ? 'SHARED MOVIE' : 'SHARED SERIES'));
+  copy.append(make('p', 'eyebrow', episode ? t('shared_episode') : season ? t('shared_season') : kind === 'movie' ? t('shared_movie') : t('shared_series')));
   const titleHeading = make('h1', '', pageTitle);
   titleHeading.id = 'shared-title';
   copy.append(titleHeading);
-  if (episode) copy.append(make('p', 'subtitle', `Season ${episode.season_number ?? route.season} · Episode ${episode.episode_number ?? route.episode}`));
-  else if (season) copy.append(make('p', 'subtitle', `Season ${season.season_number ?? route.season}`));
+  if (episode) copy.append(make('p', 'subtitle', t('season') + ' ' + (episode.season_number ?? route.season) + ' · ' + t('episode') + ' ' + (episode.episode_number ?? route.episode)));
+  else if (season) copy.append(make('p', 'subtitle', t('season') + ' ' + (season.season_number ?? route.season)));
   const rating = episode?.vote_average ?? media?.vote_average;
   const date = episode?.air_date || season?.air_date || media?.release_date || media?.first_air_date;
   const chips = [];
@@ -229,13 +460,13 @@ function renderMediaPage({ media, episode = null, season = null, kind, route }) 
     for (const item of chips) row.append(make('span', 'meta-chip', item));
     copy.append(row);
   }
-  copy.append(make('p', 'overview-label', 'OVERVIEW'));
+  copy.append(make('p', 'overview-label', t('overview')));
   copy.append(make('p', 'overview', summary));
   const actions = make('div', 'share-actions');
   actions.append(openAppLink(), makeHomeLink());
   copy.append(actions);
   section.append(art, copy);
-  const attribution = make('p', 'attribution', 'This product uses the TMDB API but is not endorsed or certified by TMDB.');
+  const attribution = make('p', 'attribution', t('disclaimer'));
   setPageMetadata(pageTitle, summary, primaryImage);
   setShareContent([section, attribution]);
 }
@@ -245,19 +476,19 @@ function renderList(data, route) {
   const items = Array.isArray(data?.items) ? data.items : [];
   if (!list || typeof list.name !== 'string') throw new Error('invalid_list_response');
   const section = make('section', 'share-copy');
-  section.append(make('p', 'eyebrow', 'PUBLIC RAVEN23 COLLECTION'));
+  section.append(make('p', 'eyebrow', t('public_collection')));
   section.append(make('h1', '', list.name));
-  const description = list.description || 'A public collection shared from RAVEN23.';
-  section.append(make('p', 'subtitle', list.owner_name ? `Shared by ${list.owner_name}` : `${items.length} titles`));
+  const description = list.description || t('collection_default');
+  section.append(make('p', 'subtitle', list.owner_name ? t('shared_by') + ' ' + list.owner_name : items.length + ' ' + t('titles')));
   section.append(make('p', 'overview', description));
   const chips = make('div', 'meta-row');
-  chips.append(make('span', 'meta-chip', `${items.length} titles`), make('span', 'meta-chip', 'Public · Read only'));
+  chips.append(make('span', 'meta-chip', items.length + ' ' + t('titles')), make('span', 'meta-chip', t('public_read_only')));
   section.append(chips);
   const actions = make('div', 'share-actions');
   actions.append(openAppLink(), makeHomeLink());
   section.append(actions);
 
-  const heading = make('h2', 'list-heading', 'Titles in this collection');
+  const heading = make('h2', 'list-heading', t('titles_in_collection'));
   const grid = make('div', 'list-grid');
   for (const item of items) {
     const itemPath = item.media_type === 'tv' ? `/t/${item.media_id}` : `/m/${item.media_id}`;
@@ -277,7 +508,7 @@ function renderList(data, route) {
     const copy = make('span', 'list-card-copy');
     copy.append(make('span', 'list-card-title', item.title || 'Untitled'));
     const metadata = [];
-    metadata.push(item.media_type === 'tv' ? 'Series' : 'Movie');
+    metadata.push(item.media_type === 'tv' ? t('series_type') : t('movie'));
     if (item.release_date) metadata.push(String(item.release_date).slice(0, 4));
     if (typeof item.vote_average === 'number' && item.vote_average > 0) metadata.push(`★ ${item.vote_average.toFixed(1)}`);
     copy.append(make('span', 'list-card-meta', metadata.join(' · ')));
@@ -310,11 +541,11 @@ function renderFailure(error) {
   const status = Number(error?.status || 0);
   const notFoundResult = status === 404;
   renderMessage({
-    eyebrow: notFoundResult ? 'NOT FOUND' : 'TEMPORARILY UNAVAILABLE',
-    title: notFoundResult ? 'This shared item is unavailable.' : 'We could not load this RAVEN23 link.',
+    eyebrow: notFoundResult ? t('not_found') : t('temporarily_unavailable'),
+    title: notFoundResult ? t('unavailable_title') : t('load_failed_title'),
     description: notFoundResult
-      ? 'The item may have been removed, or the playlist may have been made private.'
-      : 'The link is still valid, but its details could not be reached. Open it in RAVEN23 or try again later.',
+      ? t('unavailable_copy')
+      : t('load_failed_copy'),
   });
 }
 
@@ -324,7 +555,7 @@ async function openRoute(route) {
     landing.hidden = true;
     notFound.hidden = false;
     shareView.hidden = true;
-    document.title = 'Link not found · RAVEN23';
+    document.title = t('link_not_found_title') + ' · RAVEN23';
     return;
   }
   shareView.hidden = false;
@@ -333,27 +564,27 @@ async function openRoute(route) {
   try {
     if (route.type === 'auth-action') {
       renderMessage({
-        eyebrow: 'SECURE ACCOUNT ACTION',
-        title: 'Continue in RAVEN23.',
-        description: 'Password reset and email verification links are completed inside the RAVEN23 app. Use the button below to return to the app. This page does not read or store your action token.',
+        eyebrow: t('account_action'),
+        title: t('continue_in_app'),
+        description: t('account_action_copy'),
       });
       return;
     }
     if (route.type === 'coupon') {
       renderMessage({
-        eyebrow: 'RAVEN23 PLUS CODE',
-        title: 'A code to redeem in RAVEN23.',
-        description: `Code: ${route.code}. Open the app to validate and redeem it. This page does not reveal private account or coupon-use information.`,
+        eyebrow: t('plus_code'),
+        title: t('redeem_code_title'),
+        description: t('code_label') + ': ' + route.code + '. ' + t('redeem_code_copy'),
         chips: [route.code],
       });
       return;
     }
     if (route.type === 'channel') {
       renderMessage({
-        eyebrow: 'LIVE TV CHANNEL',
-        title: route.name || 'Shared live TV channel',
-        description: `Channel reference: ${route.id}. Channel availability and playback details are checked inside RAVEN23. The website never exposes or proxies stream URLs.`,
-        chips: ['Live TV', `Channel ID: ${route.id}`],
+        eyebrow: t('shared_channel'),
+        title: route.name || t('shared_live_title'),
+        description: t('channel_reference') + ': ' + route.id + '. ' + t('channel_copy'),
+        chips: [t('live_tv'), t('channel_id') + ': ' + route.id],
       });
       return;
     }
@@ -363,13 +594,13 @@ async function openRoute(route) {
       return;
     }
     if (route.type === 'movie') {
-      const data = await getJson(`/public/media/movie/${route.id}?language=en-US`);
+      const data = await getJson(`/public/media/movie/${route.id}?language=${tmdbLocale()}`);
       if (!data?.media) throw new Error('invalid_media_response');
       renderMediaPage({ media: data.media, kind: 'movie', route });
       return;
     }
     if (route.type === 'tv' || route.type === 'season' || route.type === 'episode') {
-      const params = new URLSearchParams({ language: 'en-US' });
+      const params = new URLSearchParams({ language: tmdbLocale() });
       if (route.season !== undefined) params.set('season', String(route.season));
       if (route.episode !== undefined) params.set('episode', String(route.episode));
       const data = await getJson(`/public/media/tv/${route.id}?${params}`);
