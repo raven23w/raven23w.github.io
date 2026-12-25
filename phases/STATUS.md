@@ -76,3 +76,19 @@ IN PROGRESS — source changes prepared; app/browser acceptance depends on CI an
 - [ ] Android CI analysis/tests/ARM64 APK build and APK audit succeed on the app commit.
 - [ ] Verify Android app launch from Chrome with the updated APK installed; confirm the no-install fallback and mobile menu on a real phone.
 - [ ] Verify the app repository can be made private without breaking website imagery or other public site resources.
+
+
+## Phase 08 — Professional shared-media pages
+
+IN PROGRESS — responsive shared-title UI and exact Android media-link handoff implemented in source.
+
+- [x] Replace the oversized mobile poster stack with a balanced artwork/details layout on medium phones and tablets.
+- [x] Add a compact poster-first layout for narrow phones, with readable title, metadata and synopsis.
+- [x] Add consistent share-card surfaces, restrained transitions, hover feedback and reduced-motion support.
+- [x] Preserve portrait posters while using a landscape ratio for episode stills/backdrop-only artwork.
+- [x] Add accessible heading association, overview label, image loading fallback and responsive action sizing.
+- [x] Make Open in RAVEN23 launch the exact shared movie/series/episode/channel/list URL in the Android app, with the same HTTPS page as fallback.
+- [x] Add Node tests for exact route handoff, invalid URL rejection, artwork behavior and responsive layout contracts.
+- [ ] Website Node tests and GitHub Pages deployment pass on the Phase08 commit.
+- [ ] Verify movie, series, episode and playlist pages visually in Android Chrome and desktop browser.
+- [ ] Verify Open in RAVEN23 launches the exact selected item with the updated APK installed.

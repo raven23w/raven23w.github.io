@@ -1,5 +1,5 @@
 import { parseRoute } from './routes.js';
-import { getOpenAppHref } from './app-links.js';
+import { getOpenAppHref, getOpenSharedHref } from './app-links.js';
 
 const config = window.RAVEN23_CONFIG || {};
 const apiBase = String(config.apiBaseUrl || '').replace(/\/+$/, '');
@@ -123,8 +123,13 @@ function tmdbImage(path, size = 'w780') {
 
 function openAppLink() {
   const link = make('a', 'button button-primary', 'Open in RAVEN23');
-  link.href = currentUrl;
-  link.rel = 'nofollow';
+  link.href = getOpenSharedHref(
+    navigator.userAgent,
+    currentUrl,
+    config.appPackage || 'com.m5ham3ds.raven23',
+  );
+  link.rel = 'nofollow noopener';
+  link.setAttribute('aria-label', 'Open this shared RAVEN23 title in the app');
   return link;
 }
 
@@ -173,22 +178,33 @@ function renderMediaPage({ media, episode = null, season = null, kind, route }) 
   const mainMediaTitle = mediaTitle(media, kind);
   const selectedTitle = episode?.name || season?.name || mainMediaTitle;
   const summary = episode?.overview || season?.overview || media?.overview || 'No description is available for this title.';
-  const artwork = tmdbImage(episode?.still_path || season?.poster_path || media?.poster_path || media?.backdrop_path);
+  const posterPath = episode?.still_path || season?.poster_path || media?.poster_path;
+  const artwork = tmdbImage(posterPath);
   const backdrop = tmdbImage(media?.backdrop_path, 'w1280');
   const primaryImage = artwork || backdrop;
+  const wideArtwork = Boolean(episode?.still_path || (!posterPath && media?.backdrop_path));
   const pageTitle = episode
     ? `${mainMediaTitle} · ${selectedTitle}`
     : season
       ? `${mainMediaTitle} · ${selectedTitle}`
       : selectedTitle;
   const section = make('section', 'share-layout');
-  const art = make('div', 'share-art');
+  section.setAttribute('aria-labelledby', 'shared-title');
+  const art = make('div', `share-art${wideArtwork ? ' share-art-wide' : ''}`);
   if (primaryImage) {
     const img = make('img');
     img.src = primaryImage;
     img.alt = `${selectedTitle} artwork`;
     img.loading = 'eager';
+    img.decoding = 'async';
+    img.fetchPriority = 'high';
     img.referrerPolicy = 'no-referrer';
+    img.addEventListener('error', () => {
+      const fallback = make('div', 'no-image', 'R23');
+      fallback.setAttribute('role', 'img');
+      fallback.setAttribute('aria-label', `${selectedTitle} artwork unavailable`);
+      art.replaceChildren(fallback);
+    }, { once: true });
     art.append(img);
   } else {
     art.append(make('div', 'no-image', 'R23'));
@@ -196,7 +212,9 @@ function renderMediaPage({ media, episode = null, season = null, kind, route }) 
 
   const copy = make('div', 'share-copy');
   copy.append(make('p', 'eyebrow', episode ? 'SHARED EPISODE' : season ? 'SHARED SEASON' : kind === 'movie' ? 'SHARED MOVIE' : 'SHARED SERIES'));
-  copy.append(make('h1', '', pageTitle));
+  const titleHeading = make('h1', '', pageTitle);
+  titleHeading.id = 'shared-title';
+  copy.append(titleHeading);
   if (episode) copy.append(make('p', 'subtitle', `Season ${episode.season_number ?? route.season} · Episode ${episode.episode_number ?? route.episode}`));
   else if (season) copy.append(make('p', 'subtitle', `Season ${season.season_number ?? route.season}`));
   const rating = episode?.vote_average ?? media?.vote_average;
@@ -211,6 +229,7 @@ function renderMediaPage({ media, episode = null, season = null, kind, route }) 
     for (const item of chips) row.append(make('span', 'meta-chip', item));
     copy.append(row);
   }
+  copy.append(make('p', 'overview-label', 'OVERVIEW'));
   copy.append(make('p', 'overview', summary));
   const actions = make('div', 'share-actions');
   actions.append(openAppLink(), makeHomeLink());

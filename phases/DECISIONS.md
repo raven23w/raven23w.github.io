@@ -33,3 +33,12 @@ The primary homepage CTA uses an Android Intent URL resolving to `raven23://home
 ## W-008 — Public website repository-link boundary
 
 The public landing page exposes one app-repository link in the About & Contact section. Other visible navigation and CTAs must not route visitors to source-code pages. Store product screenshots in the website repository rather than hotlinking the app repository. The GitHub Pages website repository itself must remain public under the current GitHub Free hosting decision.
+
+
+## W-009 — Exact shared-route app launch
+
+The Open in RAVEN23 action on a browser-side shared page targets the current validated HTTPS share route in an Android Intent URL with package com.m5ham3ds.raven23. The same HTTPS URL is the browser fallback. Non-Android browsers remain on HTTPS. Only existing movie, TV/season/episode, live-channel, coupon, public-list and auth-action path patterns are accepted. The website never creates a second media data model.
+
+## W-010 — Shared-page responsive artwork hierarchy
+
+Shared movie/series pages use a portrait 2:3 poster beside metadata/overview at tablet/desktop and medium phone widths. At compact phone widths the poster is reduced and placed above a full-width details column, not expanded to the content width. Episode stills and records without poster art may use a landscape ratio. Preserve title/metadata/synopsis and attribution order.

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { getOpenAppHref } from '../assets/app-links.js';
+import { getOpenAppHref, getOpenSharedHref } from '../assets/app-links.js';
 
 const homepage = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const fallback = readFileSync(new URL('../404.html', import.meta.url), 'utf8');
@@ -90,4 +90,67 @@ test('the 404 fallback retains share routes and the redesigned launch controls',
   assert.match(fallback, /id="not-found"/);
   assert.match(fallback, /data-open-app/);
   assert.match(fallback, /primary-navigation/);
+});
+
+
+test('shared movie routes launch the exact HTTPS media destination in Android', () => {
+  const target = 'https://raven23w.github.io/m/550';
+  assert.equal(
+    getOpenSharedHref('Mozilla/5.0 (Linux; Android 15) Chrome/159.0 Mobile', target),
+    'intent://raven23w.github.io/m/550#Intent;scheme=https;package=com.m5ham3ds.raven23;S.browser_fallback_url=https%3A%2F%2Fraven23w.github.io%2Fm%2F550;end',
+  );
+});
+
+test('series, season, episode, channel and public-list shares retain their exact route', () => {
+  const routes = [
+    '/t/1396',
+    '/t/1396.4',
+    '/t/1396.4.13',
+    '/l/sky-sports_1?name=Sky%20Sports',
+    '/list/fq-TR4AYGHK9P',
+  ];
+  for (const route of routes) {
+    const target = 'https://raven23w.github.io' + route;
+    const href = getOpenSharedHref('Android', target);
+    assert.ok(href.startsWith('intent://raven23w.github.io'), route);
+    assert.ok(href.includes('S.browser_fallback_url=' + encodeURIComponent(target)), route);
+  }
+});
+
+test('shared route links stay as HTTPS in non-Android browsers', () => {
+  const target = 'https://raven23w.github.io/t/1396.4.13';
+  assert.equal(getOpenSharedHref('Mozilla/5.0 (iPhone)', target), target);
+  assert.equal(getOpenSharedHref('Mozilla/5.0 (Windows NT 10.0)', target), target);
+});
+
+test('shared app links reject other domains, unsupported paths and unsafe schemes', () => {
+  for (const target of [
+    'http://raven23w.github.io/m/550',
+    'https://evil.example/m/550',
+    'https://raven23w.github.io/m/550/extra',
+    'https://raven23w.github.io/?redirect=https://evil.example',
+    'javascript:alert(1)',
+  ]) {
+    assert.throws(() => getOpenSharedHref('Android', target), /supported RAVEN23 HTTPS route/);
+  }
+});
+
+test('shared media page uses an adaptive poster, accessible title and labelled overview', () => {
+  const client = readFileSync(new URL('../assets/site.js', import.meta.url), 'utf8');
+  const stylesheet = readFileSync(new URL('../assets/site.css', import.meta.url), 'utf8');
+  assert.match(client, /section\.setAttribute\('aria-labelledby', 'shared-title'\)/);
+  assert.match(client, /titleHeading\.id = 'shared-title'/);
+  assert.match(client, /overview-label/);
+  assert.match(client, /share-art-wide/);
+  assert.match(client, /img\.addEventListener\('error'/);
+  assert.match(stylesheet, /grid-template-columns: minmax\(118px, 32%\) minmax\(0, 1fr\)/);
+  assert.match(stylesheet, /@media \(max-width: 440px\)/);
+  assert.match(stylesheet, /prefers-reduced-motion/);
+});
+
+test('the shared page CTA targets the current media URL in the RAVEN23 app', () => {
+  const client = readFileSync(new URL('../assets/site.js', import.meta.url), 'utf8');
+  assert.match(client, /getOpenSharedHref/);
+  assert.match(client, /currentUrl/);
+  assert.match(client, /Open this shared RAVEN23 title in the app/);
 });
