@@ -115,3 +115,12 @@ IMPLEMENTED / DEPLOYED — website search pacing, 429 handling and viewport/RTL 
 - [x] Backend search throttle raised to 60/min and deployed live on Render (`dep-dcmut9lckfvc7389hr20`, Backend SHA `27fb64f`). CORS responses already showed the exact `https://raven23w.github.io` allow-origin header.
 - [ ] Observe a fresh user/browser search after the final Render deployment and confirm HTTP 200 suggestions on-device; no request was present in Render logs after the final deploy at last inspection.
 - [ ] Verify search suggestions and language toggle on a real Android phone and desktop browser.
+
+
+## Phase 11 — Shareable website identity and social previews — 25 December 2026
+
+- The homepage and 404 fallback keep RAVEN23 site name, title, description and canonical URL in their initial HTML.
+- Replace the Open Graph/Twitter image reference with the existing JPEG RAVEN23 app screenshot; retain the SVG favicon for browser tabs.
+- Add explicit Open Graph JPEG type, secure URL and accessible image text, plus Twitter image alt metadata.
+- Dynamic movie/series/season/episode previews are server-rendered by the Backend Phase 18 routes; the static Pages site remains the branded canonical landing experience.
+- Automated checks now require crawler-readable image metadata on both the homepage and fallback HTML. Actual WhatsApp cache refresh and device acceptance remain pending.

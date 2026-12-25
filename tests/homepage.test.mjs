@@ -29,11 +29,23 @@ test('the landing page preserves the browser share and not-found mount points', 
   }
 });
 
+test('homepage and fallback expose crawler-ready JPEG Open Graph previews', () => {
+  for (const document of [homepage, fallback]) {
+    assert.match(document, /property="og:site_name" content="RAVEN23"/);
+    assert.match(document, /property="og:image" content="https:\/\/raven23w\.github\.io\/assets\/screenshots\/movies-home\.jpg"/);
+    assert.match(document, /property="og:image:type" content="image\/jpeg"/);
+    assert.match(document, /property="og:image:alt" content="RAVEN23/);
+    assert.match(document, /name="twitter:card" content="summary_large_image"/);
+    assert.match(document, /name="twitter:image" content="https:\/\/raven23w\.github\.io\/assets\/screenshots\/movies-home\.jpg"/);
+    assert.match(document, /name="twitter:image:alt" content="RAVEN23/);
+  }
+});
+
 test('the 404 fallback shares the redesigned landing experience and metadata', () => {
   assert.ok(fallback.includes('Every story.'));
   assert.ok(fallback.includes('One place.'));
   assert.ok(fallback.includes('application/ld+json'));
-  assert.ok(fallback.includes('og-card.svg'));
+  assert.ok(fallback.includes('assets/screenshots/movies-home.jpg'));
 });
 
 test('brand styling uses the app accent and Figtree typography', () => {

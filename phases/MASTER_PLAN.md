@@ -20,3 +20,8 @@ Backend search API main SHA `649cc48ffd5b6cf287c83908fad989ecc66a36c1` passed al
 Render logs verified that the prior 380ms search debounce plus a 20/min route throttle caused 99 of 100 requests in an inspected minute to receive HTTP 429. The browser now debounces at 650ms, enforces a 1.3s minimum interval, caches successful queries for two minutes, suppresses Arabic IME partial requests, and displays localized Retry-After guidance. Backend throttle is 60/min and deployed to Render on `27fb64f`.
 
 Arabic layout now clips horizontal page overflow, constrains flexible content to the viewport, scales Arabic headings on narrow devices, keeps root scrollbar direction stable while the body is RTL, and restores scrollY after font and route reflow. Website checks and Pages deployment passed on `6c460ca`; all four backend CI gates passed on `27fb64f`. Final end-user request observation remains open because no fresh request appeared in Render logs after the last deploy.
+
+
+## Phase 11 — Social preview metadata — 25 December 2026
+
+Keep the official site metadata in static HTML and use a raster JPEG Open Graph image instead of an SVG reference so chat/social crawlers can read a supported preview asset. Keep the SVG favicon. Per-media previews are served by Backend Phase 18 because GitHub Pages cannot inject per-item OG metadata server-side for arbitrary IDs. Website tests and the Pages deployment must pass; real WhatsApp confirmation remains a user-device acceptance step.
