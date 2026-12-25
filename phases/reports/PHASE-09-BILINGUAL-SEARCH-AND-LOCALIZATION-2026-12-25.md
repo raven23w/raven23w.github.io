@@ -54,3 +54,36 @@ Add public movie/TV search to the website for English and Arabic, correct likely
 ## Operational limitation
 
 The backend's Render Auto Deploy is disabled. The website search source can be published independently, but results cannot work against the live service until the new Laravel API commit is deployed. No Render deployment, production database operation, credential change or paid resource is included in this phase.
+
+
+## Phase 10 — Search throttling and stable responsive RTL repair (25 December 2026)
+
+### Root cause verified from Render logs
+
+The browser's 380ms live-search debounce sent requests after short pauses while typing. The Laravel public search route allowed 20 requests per minute. In one inspected minute, Render recorded 100 search requests: 99 returned HTTP 429 with `Retry-After`, and one returned HTTP 200. The response also included the exact CORS allow-origin `https://raven23w.github.io`. This confirms the API route and CORS were reachable; the immediate cause of the reported failure was request throttling, not a missing TMDB key or incorrect API URL.
+
+### Search repair
+
+- [x] Browser debounce increased to 650ms.
+- [x] Minimum interval between search request starts set to 1.3 seconds.
+- [x] Successful query cache added for 2 minutes, capped at 30 entries.
+- [x] IME composition events suppress partial requests while Arabic text is being composed.
+- [x] Browser now reads `Retry-After` and shows a localized wait message on 429 rather than a generic failure.
+- [x] Backend public search route limit raised from 20 to 60 requests/minute.
+- [x] Backend route change deployed to Render on main SHA `27fb64fdcb3a33a47bc39f8f6e66d20b7ed155fc`; deployment `dep-dcmut9lckfvc7389hr20` is Live.
+
+### Responsive/RTL repair
+
+- [x] Root document and body constrained to the viewport with horizontal overflow clipped.
+- [x] Flexible containers/images/headings receive zero minimum inline size and a 100% maximum inline size.
+- [x] Arabic hero and section headings use smaller fluid font clamps and wrap long words on narrow screens.
+- [x] Narrow-device header and search columns are constrained down to 340px.
+- [x] Root direction stays LTR to keep the scrollbar gutter on one side; body content becomes RTL. This avoids the browser moving the page's scrollbar/layout origin when `dir` changes.
+- [x] Language switching records the old vertical scroll position, waits for the share route and Arabic font to settle, then restores/clamps the previous position without smooth scrolling.
+
+### Verification
+
+- [x] Website tests #51723837963 SUCCESS on `6c460ca144d675bb0bc42ae214d51d5200c7c6a2`.
+- [x] GitHub Pages deployment #51723836629 SUCCESS on the same SHA.
+- [x] Backend Docker #51723394414, Authentication #51723394468, Security #51723394356 and Pint #51723394380 all SUCCESS on `27fb64fdcb3a33a47bc39f8f6e66d20b7ed155fc`.
+- [ ] Observe a new end-user request after final Render deployment. No post-deploy search request was present in the Render logs at the time of this report, so live browser acceptance is not claimed yet.

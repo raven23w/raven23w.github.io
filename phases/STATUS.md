@@ -96,17 +96,22 @@ IMPLEMENTED — website checks and GitHub Pages deployment passed on commit 5947
 
 ## Phase 09 — Bilingual catalogue search and English/Arabic localization
 
-IN PROGRESS — website implementation, Website checks and GitHub Pages deployment are successful. Backend CI is running on its final API/documentation SHA; Render deployment and public browser acceptance remain pending.
+IMPLEMENTED / DEPLOYED — website search pacing, 429 handling and viewport/RTL containment are published on site SHA `6c460ca144d675bb0bc42ae214d51d5200c7c6a2`; Website checks #51723837963 and Pages deploy #51723836629 both SUCCESS. Backend route limit is 60/min and Render deploy for Backend SHA `27fb64fdcb3a33a47bc39f8f6e66d20b7ed155fc` is LIVE. All four Backend gates passed on that SHA. One post-deploy user/browser request still needs observation to confirm live search results after the rate-limit change.
 
 - [x] Add the Laravel read-only TMDB search endpoint for English/Arabic with title-token filtering.
 - [x] Add cached typo-correction suggestions based on TMDB trending title vocabulary.
 - [x] Add live search UI, suggestions, spelling correction choice, keyboard interaction and responsive styling.
+- [x] Fix search request bursts: 650ms debounce, 1.3s minimum interval, 2-minute/30-query response cache, IME composition handling and localized 429/Retry-After feedback.
+- [x] Fix viewport jump on language change by preserving/clamping scrollY after share-route reload, Arabic font readiness and layout reflow.
+- [x] Lock the root scroll direction/gutter while applying RTL to the body, contain horizontal overflow at the page root and allow long Arabic titles/text to wrap on very narrow screens.
 - [x] Keep the TMDB key server-side; the browser calls only the Laravel proxy without credentials.
 - [x] Add English-default and Arabic translations with persistent language choice.
 - [x] Apply Arabic RTL to homepage and share pages, including metadata and the search bar; use Noto Sans Arabic.
 - [x] Localize dynamic movie/TV/episode/playlist share content and request TMDB detail data in the chosen language.
 - [x] Add website tests for language dictionaries, route fallback, search API usage, security and responsive RTL.
-- [ ] Website checks and GitHub Pages deployment pass on the final site commit.
-- [ ] Backend Docker/PostgreSQL, Authentication, Security and Pint gates pass on the backend API commit.
-- [ ] Deploy the backend API to the existing Render service and verify the public endpoint over HTTPS. Render Auto Deploy is disabled and deployment requires separate owner approval.
+- [x] Website checks passed on final viewport/search repair SHA `6c460ca144d675bb0bc42ae214d51d5200c7c6a2` (run `51723837963`).
+- [x] GitHub Pages build/deployment passed on the same site SHA (run `51723836629`).
+- [x] Backend Docker, Authentication, Security and Pint passed on Backend SHA `27fb64fdcb3a33a47bc39f8f6e66d20b7ed155fc` (Docker `51723394414`, Authentication `51723394468`, Security `51723394356`, Pint `51723394380`).
+- [x] Backend search throttle raised to 60/min and deployed live on Render (`dep-dcmut9lckfvc7389hr20`, Backend SHA `27fb64f`). CORS responses already showed the exact `https://raven23w.github.io` allow-origin header.
+- [ ] Observe a fresh user/browser search after the final Render deployment and confirm HTTP 200 suggestions on-device; no request was present in Render logs after the final deploy at last inspection.
 - [ ] Verify search suggestions and language toggle on a real Android phone and desktop browser.
