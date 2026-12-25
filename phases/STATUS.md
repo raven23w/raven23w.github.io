@@ -50,8 +50,9 @@ IMPLEMENTED IN SOURCE — CI/deployment and browser acceptance pending
 - [x] Update favicon and social preview card.
 - [x] Add homepage feature, brand, route-shell and privacy contract tests.
 - [x] Leave route parsing, share-rendering JavaScript and API configuration untouched.
-- [ ] Website checks pass on the new main commit.
-- [ ] Confirm GitHub Pages deployment and verify the public website on phone and desktop.
+- [x] Website checks succeeded on commit `fbea108247bbb1cb9a4d2f8775784427656f3f4f` (run `51694454325`).
+- [x] GitHub Pages build and deployment workflow succeeded on the same commit (run `51694452396`).
+- [ ] Verify the deployed public URL and responsive rendering on a real phone and desktop; the web inspection endpoint could not load the host, so visual/device acceptance is not claimed.
 
 ## Website download CTA audit — 25 December 2026
 

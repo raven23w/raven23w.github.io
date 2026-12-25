@@ -45,8 +45,9 @@ The identity is aligned to the app's exact default primary colour `#FF0000`, Fig
 
 - The new Node tests are included in the existing `npm test` workflow.
 - Existing route-contract tests remain in place.
-- Local GitHub clone/network access is unavailable in this execution environment, so local `npm test` was not run. The GitHub Actions result is the authoritative test gate.
-- GitHub Pages deployment and the public HTTPS rendering of the redesigned site must be confirmed from the workflow and a browser/device before marking deployment accepted.
+- GitHub Actions Website checks run `51694454325` completed successfully on commit `fbea108247bbb1cb9a4d2f8775784427656f3f4f`; the `npm test` step passed.
+- GitHub Pages build/deployment run `51694452396` completed successfully on the same commit.
+- The public hostname could not be opened by the available web inspection endpoint. Real-browser visual acceptance on phone and desktop remains pending.
 
 ## Acceptance checklist
 
@@ -56,6 +57,6 @@ The identity is aligned to the app's exact default primary colour `#FF0000`, Fig
 - [x] Preserve the existing client-side share route mount points in both homepage and 404 fallback.
 - [x] Keep app source, route parser and API config unchanged.
 - [x] Add automated homepage and privacy-boundary tests.
-- [ ] GitHub Actions `Website checks` succeeds on the new main commit.
-- [ ] Confirm GitHub Pages deploys the new commit.
+- [x] GitHub Actions `Website checks` succeeds on the new main commit (run `51694454325`).
+- [x] GitHub Pages deployment workflow succeeds for the new main commit (run `51694452396`).
 - [ ] Verify the root page, share route fallback and responsive mobile/desktop rendering over public HTTPS.
