@@ -18,14 +18,20 @@ applyLocale(currentLocale);
 const tmdbLocale = () => currentLocale === 'ar' ? 'ar-SA' : 'en-US';
 
 const languageToggle = document.getElementById('site-language-toggle');
-languageToggle?.addEventListener('click', () => {
+languageToggle?.addEventListener('click', async () => {
+  const previousScrollY = window.scrollY;
   currentLocale = saveLocale(currentLocale === 'ar' ? 'en' : 'ar');
   applyLocale(currentLocale);
   hideSearchSuggestions();
+
   const activeRoute = parseRoute(window.location.pathname, window.location.search);
-  if (activeRoute.type !== 'home' && activeRoute.type !== 'not-found') openRoute(activeRoute);
+  if (activeRoute.type !== 'home' && activeRoute.type !== 'not-found') {
+    await openRoute(activeRoute);
+  }
+
   const query = searchInput?.value.trim() || '';
-  if (query.length >= 2) performSearch(query);
+  if (query.length >= 2) scheduleSearch(query, { immediate: true });
+  preserveViewportPosition(previousScrollY);
 });
 
 const appFallbackUrl = `${siteUrl}/#get-app`;
@@ -123,10 +129,47 @@ function hideSearchSuggestions() {
   lastSearchResults = [];
 }
 
+
 function setSearchStatus(message) {
   if (!searchStatus) return;
   searchStatus.textContent = message || '';
   searchStatus.hidden = !message;
+}
+
+const SEARCH_DEBOUNCE_MS = 650;
+const SEARCH_MIN_INTERVAL_MS = 1300;
+const SEARCH_CACHE_TTL_MS = 120000;
+let lastSearchStartedAt = 0;
+let searchCompositionActive = false;
+const searchResponseCache = new Map();
+
+function preserveViewportPosition(previousScrollY) {
+  const root = document.documentElement;
+  const oldScrollBehavior = root.style.scrollBehavior;
+  root.style.scrollBehavior = 'auto';
+
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    const maxScrollY = Math.max(0, root.scrollHeight - window.innerHeight);
+    window.scrollTo(0, Math.min(previousScrollY, maxScrollY));
+    root.style.scrollBehavior = oldScrollBehavior;
+  }));
+}
+
+function scheduleSearch(rawQuery, { immediate = false } = {}) {
+  if (searchDebounce) window.clearTimeout(searchDebounce);
+
+  const query = String(rawQuery || '').trim().replace(/\s+/gu, ' ');
+  if (query.length < 2) return;
+
+  const waitForPause = immediate ? 0 : SEARCH_DEBOUNCE_MS;
+  searchDebounce = window.setTimeout(() => {
+    const elapsed = Date.now() - lastSearchStartedAt;
+    const waitForMinimumGap = Math.max(0, SEARCH_MIN_INTERVAL_MS - elapsed);
+    searchDebounce = window.setTimeout(() => {
+      searchDebounce = null;
+      performSearch(query);
+    }, waitForMinimumGap);
+  }, waitForPause);
 }
 
 function searchImage(path) {
@@ -217,9 +260,18 @@ async function performSearch(rawQuery) {
     return;
   }
 
+  const cacheKey = tmdbLocale() + '\u0000' + query.toLocaleLowerCase();
+  const cached = searchResponseCache.get(cacheKey);
+  if (cached && Date.now() - cached.savedAt < SEARCH_CACHE_TTL_MS) {
+    renderSearchResults(cached.payload);
+    return;
+  }
+
   if (searchController) searchController.abort();
   searchController = new AbortController();
   const controller = searchController;
+  lastSearchStartedAt = Date.now();
+
   if (searchSuggestions) {
     searchSuggestions.replaceChildren(make('div', 'search-feedback', t('search_loading')));
     searchSuggestions.hidden = false;
@@ -238,15 +290,42 @@ async function performSearch(rawQuery) {
       redirect: 'error',
       signal: controller.signal,
     });
-    if (!response.ok) throw new Error('search_http_' + response.status);
-    const payload = await response.json();
+
+    const payload = await response.json().catch(() => null);
+    if (!response.ok) {
+      const error = new Error('search_http_' + response.status);
+      error.status = response.status;
+      error.code = payload?.code || null;
+      error.retryAfter = Number(response.headers.get('Retry-After')) || 0;
+      throw error;
+    }
+    if (!payload || payload.success !== true || !Array.isArray(payload.results)) {
+      throw new Error('invalid_search_response');
+    }
     if (controller.signal.aborted ||
         searchInput?.value.trim().replace(/\s+/gu, ' ') !== query) return;
+
+    searchResponseCache.set(cacheKey, { savedAt: Date.now(), payload });
+    if (searchResponseCache.size > 30) {
+      const oldestKey = searchResponseCache.keys().next().value;
+      if (oldestKey !== undefined) searchResponseCache.delete(oldestKey);
+    }
     renderSearchResults(payload);
   } catch (error) {
     if (error?.name === 'AbortError' || controller.signal.aborted) return;
+
+    let message = t('search_network_error');
+    if (error?.status === 429) {
+      const retryAfter = Math.max(1, Math.min(60, error.retryAfter || 10));
+      message = t('search_rate_limited').replace('{seconds}', String(retryAfter));
+    } else if (error?.status >= 500 || error?.code === 'metadata_not_configured') {
+      message = t('search_service_unavailable');
+    } else if (error?.status) {
+      message = t('search_error');
+    }
+
     if (searchSuggestions) {
-      searchSuggestions.replaceChildren(make('div', 'search-feedback', t('search_error')));
+      searchSuggestions.replaceChildren(make('div', 'search-feedback', message));
       searchSuggestions.hidden = false;
       setSearchExpanded(true);
     }
@@ -254,22 +333,29 @@ async function performSearch(rawQuery) {
     if (searchController === controller && searchSubmit) searchSubmit.disabled = false;
   }
 }
-
 if (searchForm && searchInput) {
   searchForm.addEventListener('submit', (event) => {
     event.preventDefault();
-    if (searchDebounce) window.clearTimeout(searchDebounce);
-    performSearch(searchInput.value);
+    scheduleSearch(searchInput.value, { immediate: true });
   });
-  searchInput.addEventListener('input', () => {
+  searchInput.addEventListener('compositionstart', () => {
+    searchCompositionActive = true;
     if (searchDebounce) window.clearTimeout(searchDebounce);
+  });
+  searchInput.addEventListener('compositionend', () => {
+    searchCompositionActive = false;
+    scheduleSearch(searchInput.value);
+  });
+  searchInput.addEventListener('input', (event) => {
     const query = searchInput.value.trim();
     if (query.length < 2) {
+      if (searchDebounce) window.clearTimeout(searchDebounce);
       if (searchController) searchController.abort();
       hideSearchSuggestions();
       return;
     }
-    searchDebounce = window.setTimeout(() => performSearch(query), 380);
+    if (searchCompositionActive || event.isComposing) return;
+    scheduleSearch(query);
   });
   searchInput.addEventListener('focus', () => {
     if (lastSearchResults.length && searchSuggestions) {

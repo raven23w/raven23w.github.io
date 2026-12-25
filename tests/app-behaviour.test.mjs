@@ -186,7 +186,10 @@ test('the site uses the public Laravel search proxy without browser credentials 
   assert.match(client, /AbortController/);
   assert.match(client, /corrected_query/);
   assert.match(client, /matched_terms/);
-  assert.match(client, /setTimeout\(\(\) => performSearch\(query\), 380\)/);
+  assert.match(client, /const SEARCH_DEBOUNCE_MS = 650/);
+  assert.match(client, /const SEARCH_MIN_INTERVAL_MS = 1300/);
+  assert.match(client, /searchInput\.addEventListener\('compositionstart'/);
+  assert.match(client, /searchResponseCache/);
   assert.match(client, /tmdbLocale\(\)/);
   for (const source of [client, config, appLinks]) {
     assert.doesNotMatch(source, /TMDB_API_KEY|api_key\s*[:=]\s*['"][^'"]+/i);
@@ -220,4 +223,39 @@ test('dynamic shared media pages use the selected TMDB locale and translated lab
   assert.match(client, /t\('shared_episode'\)/);
   assert.match(client, /t\('overview'\)/);
   assert.match(client, /t\('open_in_app'\)/);
+});
+
+
+test('search requests are paced, cached and provide a localized rate-limit message', () => {
+  const locale = readFileSync(new URL('../assets/i18n.js', import.meta.url), 'utf8');
+  assert.match(client, /SEARCH_DEBOUNCE_MS = 650/);
+  assert.match(client, /SEARCH_MIN_INTERVAL_MS = 1300/);
+  assert.match(client, /Retry-After/);
+  assert.match(client, /error\.status === 429/);
+  assert.match(client, /t\('search_rate_limited'\)/);
+  assert.match(client, /searchResponseCache\.set/);
+  assert.match(locale, /search_rate_limited: 'You are searching too quickly/);
+  assert.match(locale, /تجري عمليات البحث بسرعة كبيرة/);
+});
+
+test('Arabic composition does not fire partial search requests while the keyboard is composing text', () => {
+  assert.match(client, /compositionstart/);
+  assert.match(client, /compositionend/);
+  assert.match(client, /searchCompositionActive \|\| event\.isComposing/);
+});
+
+test('changing language restores the same vertical viewport after RTL reflow', () => {
+  assert.match(client, /const previousScrollY = window\.scrollY/);
+  assert.match(client, /await openRoute\(activeRoute\)/);
+  assert.match(client, /preserveViewportPosition\(previousScrollY\)/);
+  assert.match(client, /window\.scrollTo\(0, Math\.min\(previousScrollY, maxScrollY\)\)/);
+});
+
+test('RTL pages are horizontally contained and headings resize for Arabic on narrow screens', () => {
+  assert.match(stylesheet, /html,\s*body\s*\{[\s\S]*?overflow-x:\s*clip/);
+  assert.match(stylesheet, /scrollbar-gutter:\s*stable/);
+  assert.match(stylesheet, /#main,[\s\S]*?min-inline-size:\s*0/);
+  assert.match(stylesheet, /html\[dir="rtl"\] \.hero h1[\s\S]*?font-size:\s*clamp/);
+  assert.match(stylesheet, /@media \(max-width: 340px\)/);
+  assert.match(stylesheet, /max-inline-size:\s*100%/);
 });
